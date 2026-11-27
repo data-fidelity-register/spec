@@ -1,0 +1,279 @@
+# Data Fidelity Register, revision v0.2.2
+
+Status: proposed revision to the DFR specification v0.2 (spec repo tag v0.2.1).
+Author: Thomas Meister, Der Apparat.
+Date: 27 November 2026.
+
+## Scope, and what does not change
+
+This revision makes three normative additions and two editorial corrections. All
+three additions were raised by the first independent implementation to verify a
+DFR against the published specification rather than against the reference
+verifier, which found that each of them was a rule the reference implementation
+applied but the document did not state.
+
+Nothing in this revision alters the entry seal, the canonicalization scheme, the
+Merkle construction, the release digest preimage, the signature, or the anchor.
+The three published conformance vector files are unaffected and remain correct.
+Every register conformant with v0.2 remains conformant with v0.2.2. Each addition
+below is either a rule for verifiers, or a field that is recorded rather than
+sealed and that a verifier is required to derive for itself rather than trust.
+
+That constraint is deliberate. A specification that cannot be clarified without
+invalidating the registers already published under it would teach its
+implementers to distrust its revisions.
+
+## 1. Resolving `file_hashes` entries to URLs
+
+### The gap
+
+`file_hashes` maps a register-relative file path to the SHA-256 hash of that
+file. A verifier that fetches the register over HTTP must turn each path into a
+URL. The rule for doing so existed only in the reference verifier's source. An
+independent implementation that resolved the paths literally fetched a redirect
+target, hashed it, and reported a mismatch on a register that was intact.
+
+### Normative text
+
+The keys of `file_hashes` are register-relative paths, as the generator names
+the artifacts it wrote. They are not URLs.
+
+A verifier that resolves a `file_hashes` key to a URL in order to fetch the
+artifact MUST apply the extension canonicalization performed by the serving
+host before fetching. For a register served by a static host that canonicalizes
+extensions, this means:
+
+- `index.html` resolves to the directory root, `/`
+- `<name>.html` resolves to `/<name>`, without the extension
+- every other path resolves literally
+
+A verifier MUST NOT follow redirects when fetching an artifact named in
+`file_hashes`. A redirect is a failure of the fetch, not an occasion to accept
+the redirected content, for the same reason given in step 1 of the verification
+procedure: a served artifact that can pass verification by pointing the verifier
+at different content is not verified.
+
+A verifier that cannot determine the serving host's canonicalization behaviour
+MUST report the fetch as inconclusive rather than report a hash mismatch. A hash
+mismatch asserts that the content changed; an unresolvable path asserts only
+that the verifier could not find it, and the two MUST NOT be reported the same
+way.
+
+### Note
+
+This is a property of static hosting, not of the DFR. It is stated here because
+a verifier of a DFR will meet it, and because the failure it produces, a hash
+mismatch on an intact register, is the most alarming output a verifier can emit
+and the one most likely to be reported as tampering.
+
+## 2. Release-level change class and predecessor identity
+
+### The gap
+
+Releases chain through `previous_release_commitment`. When a register is
+regenerated without any change to the facts, the Merkle root over the sorted
+seals is identical to the previous release's, so `previous_release_commitment`
+equals `release_commitment`.
+
+This is legitimate and routine. A register with no new material is regenerated
+so that its sitemap, file hashes and anchor move, which is what keeps it in the
+retrieval path; the commitment is unchanged because no sealed field moved.
+
+From `release.json` alone, however, that case is indistinguishable from a chain
+discontinuity, and from a replay of the previous release. The release index
+already carries a `change` class that resolves it. The release object does not,
+and the release object is what a verifier fetches first.
+
+A current example, generated this morning:
+
+```
+release_id:                  collectif-avenir-competences-2026-11-27-3CA75A
+row_count:                   240
+release_commitment:          a68c7ece652fa449a54d375556055d5c37df2f897cfa7a712cceef6bffbf7f54
+previous_release_commitment: a68c7ece652fa449a54d375556055d5c37df2f897cfa7a712cceef6bffbf7f54
+```
+
+### Normative text
+
+A release object MUST carry two additional fields:
+
+```
+"change":              string,        // "origin" | "presentation" | "facts"
+"previous_release_id": string | null  // null if and only if change is "origin"
+```
+
+`change` takes exactly one of three values:
+
+- `origin`, when the release has no predecessor. `previous_release_commitment`
+  is null and `previous_release_id` is null.
+- `presentation`, when `previous_release_commitment` equals
+  `release_commitment`. The set of sealed entries is identical to the previous
+  release's; what changed is the presentation, the artifacts, the generation
+  time and the anchor.
+- `facts`, when `previous_release_commitment` is present and differs from
+  `release_commitment`. The set of sealed entries changed.
+
+`previous_release_id` names the release that this release's
+`previous_release_commitment` was taken from.
+
+Both fields are recorded, not sealed. Neither enters the release digest
+preimage, which is unchanged: company identifier, file hashes with keys sorted,
+generation timestamp, previous release commitment, current release commitment,
+entry count.
+
+Both fields MUST be derived by the verifier rather than trusted:
+
+- A verifier MUST compute the `change` class from
+  `previous_release_commitment` and `release_commitment` by the rule above, and
+  MUST report a mismatch with the published value as a failure.
+- A verifier that resolves `previous_release_id` MUST confirm that the release
+  it names publishes a `release_commitment` equal to this release's
+  `previous_release_commitment`, and MUST report a mismatch as a chain failure
+  naming both releases.
+
+This is why the two fields are safe outside the digest. A recorded value that
+the verifier is required to recompute carries no trust; it carries legibility.
+Sealing them would bind the release digest to values derivable from fields the
+digest already covers, and would invalidate every release published to date for
+no gain in assurance.
+
+### Chain discontinuity is reported, not repaired
+
+A verifier that finds a release whose `previous_release_commitment` matches no
+published predecessor MUST report a discontinuity, identifying both releases.
+
+An operator that finds a discontinuity in its own register MUST NOT repair it by
+rewriting a sealed release. Rewriting an anchored release to correct its
+predecessor field produces a release whose published form differs from the form
+that was anchored, which is the precise condition the register exists to make
+detectable. The correct response is a forward-only fix and a documented gap. The
+author's own register carries such a gap, from a release whose predecessor field
+was written incorrectly; it is documented and has not been repaired.
+
+## 3. A verification result records its vantage point and its client profile
+
+### The gap
+
+v0.2 specifies a verification procedure and the condition under which a verifier
+reports PASS. It does not specify what a PASS is a statement about.
+
+A register is fetched by URL, not by digest. What a URL returns is a function of
+who is asking, from where, and how. A verifier running at one network location,
+with one client, can establish only what that client at that location was
+served. It cannot establish what any other consumer is served, and it cannot
+detect an intermediary that transforms content for some clients and not others.
+
+This is not hypothetical. Four observations in the week to 27 November 2026, on
+registers belonging to three different operators:
+
+1. A content delivery network injected a 367-byte analytics beacon into a sealed
+   page at the edge. The origin was intact. The verifier reported a mismatch,
+   which was correct: the bytes a consumer received were not the bytes that were
+   sealed.
+2. A register answered 403 to `urllib` and to `curl`, and 200 to the same
+   request carrying a browser user agent string.
+3. An endpoint that answered normally from one country answered 403 to a request
+   routed through another.
+4. On 27 November, one host served 548,403 bytes to `curl` and 548,764 bytes to
+   `urllib` **with the same user agent string**. The 361-byte difference was an
+   analytics beacon injected for one client and not the other.
+
+The fourth observation is the one that forces the rule. Recording the vantage
+point is not sufficient, because the vantage point was identical. Recording the
+user agent is not sufficient, because the user agent was identical. What
+differed was the rest of the client's profile.
+
+### Normative text
+
+A verification result MUST record, alongside its verdict:
+
+- the time of verification, as an ISO 8601 UTC timestamp
+- the network vantage point from which the fetches were made, at least to the
+  granularity of the country and the resolved egress address
+- the client profile actually used: the `User-Agent` sent, the `Accept` and
+  `Accept-Encoding` headers sent, and whether redirect following was enabled
+- for each artifact fetched, the byte count received
+
+A PASS verdict is a statement that the register verified for that client, from
+that vantage point, at that time. It is not a statement about what any other
+consumer receives, and a verifier MUST NOT present it as one.
+
+Two verification results that disagree about the same release MUST NOT be
+treated as one of them being in error. They MAY be evidence of an intermediary
+that transforms content for some clients, some locations, or some times, and a
+verifier or a tool comparing results SHOULD say so, naming the dimension on
+which the two results differ, rather than reporting a bare failure.
+
+A verifier SHOULD perform its fetches under at least two distinct client
+profiles, and SHOULD report a byte-count difference between them even when both
+verdicts are PASS.
+
+### Why this lands on registers and not on adjacent work
+
+Transparency work for software supply chains does not meet this problem, because
+an artifact there is fetched by digest: the consumer knows the hash before it
+fetches, and an intermediary that alters the bytes produces an artifact the
+consumer rejects on arrival. A register is fetched by URL. The consumer learns
+the expected hash from the register itself, over the same channel, from the same
+intermediaries. That asymmetry is the whole reason the vantage point and the
+client profile have to be part of the result.
+
+## 4. Editorial: the verification model is not an independent audit
+
+The build provenance section describes the second engine as one that
+"independently audits" the extracted facts, and the model migration procedure
+refers to "the existing two-engine audit".
+
+Two language models are not independent in any sense that would support the
+word. They share training data, they share systematic errors, and they are
+subject to correlated prompting artifacts. The two-engine pipeline is defence in
+depth, and the specification should not let it acquire an evidentiary status the
+specification does not define.
+
+Replace:
+
+- "the model identifier used to independently audit the extracted facts" with
+  "the model identifier used by a separately configured verification pass over
+  the extracted facts"
+- "Because a different model independently verifies extraction, a regression is
+  caught by the existing two-engine audit rather than shipping silently" with
+  "Because a separately configured model re-checks extraction, a regression is
+  more likely to be caught before shipping than under a single-model pipeline.
+  This is defence in depth, not a guarantee: the two models are not independent,
+  and correlated errors survive both passes."
+
+The surrounding principle is unchanged and already correct: the models are
+recorded, not sealed, precisely because the pipeline is not part of the claim.
+
+## 5. Editorial: quoted text is compared after typographic normalization
+
+Add to the sealed-fields section:
+
+> Where a sealed field quotes text from the cited source, the quotation is
+> faithful when the words and their order match the source. Typographic
+> variation does not constitute a difference: curly and straight apostrophes and
+> quotation marks, en dashes, em dashes and hyphens, and non-breaking, narrow
+> and ordinary spaces are compared as equal. A verifier or an auditor comparing a
+> sealed quotation against its source normalizes both before comparing.
+
+This records existing practice. It does not change any seal: the seal is over
+the bytes as sealed, and normalization applies to the human or automated
+comparison of a quotation against its source, never to the canonical preimage.
+
+## Not in this revision
+
+Two items raised in the external reviews of v0.2 remain open and are v0.3 work,
+not clarifications:
+
+- **Source-version provenance.** Recording which version of a source document an
+  entry was taken from, without crossing from fidelity into vouching for the
+  source's content.
+- **Coverage.** Making omission observable. A register can be completely
+  verifiable and badly incomplete, and fidelity says nothing about what was left
+  out.
+
+## Conformance suite
+
+A fourth entry vector is to be added, drawn from a correction applied to a live
+register on 27 September 2026, so that the suite covers an entry whose value was
+replaced after publication and whose prior form remains in the anchored record.
