@@ -1,0 +1,616 @@
+
+
+
+
+Network Working Group                                         T. Meister
+Internet-Draft                                               Der Apparat
+Intended status: Informational                           4 December 2026
+Expires: 7 June 2027
+
+
+  Publisher Registers: Problem Statement and Requirements for a SCITT
+   Profile Covering the Facts an Organization Publishes About Itself
+               draft-meister-scitt-publisher-register-00
+
+Abstract
+
+   An organization publishes facts about itself continuously, across
+   many documents, over years.  Those facts are increasingly read by
+   automated systems rather than by people.  The organization has no
+   machine-readable, independently verifiable record of what it
+   published and when, and no third party can establish that what a
+   machine fetched is what the organization published.
+
+   This document states that problem in SCITT terms and sets out the
+   requirements a profile for one class of Issuer, an organization
+   publishing facts about itself, would have to meet.  It covers three
+   things the SCITT architecture (RFC 9943) and the statement
+   identification work in the working group do not address: how a set of
+   statements is presented and committed to as one release, how one
+   release succeeds another, and what an independent verification of a
+   release is a statement about.  It proposes no reference form, no
+   identifier and no wire format of its own, and preselects nothing in
+   the statement identification work now being consolidated.
+
+About This Document
+
+   This note is to be removed before publishing as an RFC.
+
+   This is a problem statement with requirements, not a profile.  One
+   implementation of a publisher register exists and is described in
+   Section 6 as existing practice; it is aligned with, and not
+   conformant to, RFC 9943.  A profile meeting the requirements in
+   Section 5 is intended to follow once the working group's statement
+   identification layer is settled.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                  [Page 1]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 7 June 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+Table of Contents
+
+   1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
+   2.  Conventions and Terminology . . . . . . . . . . . . . . . . .   4
+   3.  Scope and Charter Fit . . . . . . . . . . . . . . . . . . . .   5
+   4.  What RFC 9943 Provides and What It Does Not . . . . . . . . .   5
+   5.  Requirements for a Publisher Register Profile . . . . . . . .   6
+     5.1.  R1.  Presentation and commitment  . . . . . . . . . . . .   7
+     5.2.  R2.  Succession, discovery and competing histories  . . .   7
+     5.3.  R3.  Scope of a verification result . . . . . . . . . . .   7
+     5.4.  R4.  Fetching by location . . . . . . . . . . . . . . . .   8
+     5.5.  R5.  Signing boundary . . . . . . . . . . . . . . . . . .   8
+     5.6.  R6.  Binding an entry to the registered Signed
+           Statement . . . . . . . . . . . . . . . . . . . . . . . .   8
+   6.  Existing Practice . . . . . . . . . . . . . . . . . . . . . .   8
+   7.  Security Considerations . . . . . . . . . . . . . . . . . . .   9
+   8.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .  10
+   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  10
+   10. References  . . . . . . . . . . . . . . . . . . . . . . . . .  10
+     10.1.  Normative References . . . . . . . . . . . . . . . . . .  10
+     10.2.  Informative References . . . . . . . . . . . . . . . . .  10
+   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  11
+
+
+
+Meister                    Expires 7 June 2027                  [Page 2]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  11
+
+1.  Introduction
+
+   An organization publishes facts about itself: financial results,
+   certifications, registrations, headcounts, policies.  It does so
+   continuously, across many documents, over years, and official records
+   about it (company registers, regulators, certifiers) add to what it
+   publishes directly.  Those facts are now read mostly by machines,
+   which extract them, drop the period, the unit and the source, and
+   answer questions with whichever copy they found last.  The
+   organization has no machine-readable, verifiable record of what it
+   published and when, and no third party can establish that what a
+   machine fetched is what the organization published.
+
+   [RFC9943] defines how a single Signed Statement is registered and how
+   a Receipt attests to that registration.  Work now being consolidated
+   in this working group addresses how one Signed Statement identifies
+   and references another [I-D.gruszka-scitt-statement-identification]
+   [I-D.yetis-scitt-figure-receipts].  Neither says what a publisher's
+   set of statements looks like as a published whole, how that set
+   succeeds the one before it, or what a verification of the set is a
+   statement about.
+
+   Three questions follow, and they are the scope of this document.
+
+   Presentation.  How a publisher presents a set of statements about its
+      own facts as one release, committed to as a whole, on its own
+      domain, in a form a machine fetches by URL rather than by digest.
+
+   Succession.  How one release relates to the one before it, so that a
+      verifier can tell a release in which the facts changed from one in
+      which only the presentation changed, can detect a break in the
+      chain, and can tell whether it has seen the whole history.
+
+   Scope of a verification.  What a verifier that fetched a release at a
+      given time, from a given place, with a given client, has
+      established, and what it has not.  A register is fetched by
+      location, not by content address, so two correct verifiers can
+      receive different bytes.  A verification result that does not
+      record where and how it was obtained is not comparable with any
+      other.
+
+   Out of scope: whether a published fact is true.  A publisher register
+   can attest that each entry faithfully reflects the source it cites,
+   and nothing more.  How one Signed Statement identifies another is the
+   subject of the statement identification work; this document states
+   requirements on it and defines nothing in its place.
+
+
+
+Meister                    Expires 7 June 2027                  [Page 3]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+2.  Conventions and Terminology
+
+   This document uses the terms Issuer, Statement, Signed Statement,
+   Transparency Service, Receipt, Registration and Registration Policy
+   as defined in [RFC9943].  The capitalized key words of BCP 14 are not
+   used; the requirements in Section 5 are requirements on a future
+   profile, not conformance requirements of this document.
+
+   It adds the following terms.
+
+   Publisher  An organization that issues statements about facts it has
+      itself published or that official records state about it.  In RFC
+      9943 terms, one class of Issuer.
+
+   Entry  One fact, recorded as a small fixed set of fields, with a
+      digest computed over those fields.  An entry is not itself a
+      Signed Statement.  It is a record committed to by one, through the
+      release commitment.
+
+   Release  A set of entries published together and committed to as a
+      whole by a single commitment.
+
+   Release manifest  The object describing a release: its commitment,
+      its predecessor, its artifacts and their digests, and its anchor.
+      The release manifest, or a statement derived from it, is the only
+      object in this model intended to be a Signed Statement.
+
+   Publisher register  The sequence of a publisher's releases, served on
+      the publisher's own domain.  The noun "register" here names an
+      application-level artifact.  It is unrelated to Registration in
+      [RFC9943], which is the act of a Transparency Service accepting a
+      Signed Statement, and it is not the Append-only Log or Statement
+      Sequence of a Transparency Service.  This document always writes
+      "publisher register" for the artifact and "Registration" for the
+      act.
+
+   Verification result  The output of a verifier that has fetched a
+      release and checked it, together with the record of the conditions
+      under which it did so.  "Verifier" is used in its ordinary sense;
+      it is not an RFC 9943 role.
+
+   A publisher register is not a Transparency Service and does not claim
+   to be one.  Its release succession is not a substitute for a
+   Transparency Service's Statement Sequence and offers none of its non-
+   equivocation guarantees.  The existing implementation anchors
+   manifests in a general-purpose append-only log; that anchor is not a
+   Receipt.
+
+
+
+
+Meister                    Expires 7 June 2027                  [Page 4]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+3.  Scope and Charter Fit
+
+   This document concerns statements an Issuer makes about artifacts it
+   has published, consumed by relying parties who act on them:
+   counterparties performing due diligence, regulators, and the
+   automated systems that now answer questions about organizations.  The
+   artifact is the published document; the statement is a fact drawn
+   from it; the relying party needs to know that the fact is unaltered
+   since publication and which version of the publisher's record it
+   belongs to.  That is the supply-chain shape of the problem, and the
+   reason it is brought to this group.
+
+   This document does not define a reference form between statements, a
+   Transparency Service, a verifiable data structure, or any judgement
+   about whether a published fact is true, complete or current.  How
+   facts are extracted from source documents is an editorial and tooling
+   matter outside the protocol.
+
+4.  What RFC 9943 Provides and What It Does Not
+
+   [RFC9943] gives a publisher everything needed to register one Signed
+   Statement and to obtain a Receipt for it.  It does not give a
+   publisher, or a relying party, the following.
+
+   *  A way to present many statements as one publication with one
+      commitment, such that a relying party can establish membership of
+      a fact in a specific release.
+
+   *  A relation between successive publications, such that a relying
+      party can tell a change of facts from a change of presentation,
+      detect a missing or replaced predecessor, and tell whether it has
+      seen the whole history.
+
+   *  A definition of what an independent verification of a location-
+      addressed publication has established, given that different
+      clients can be served different bytes from one URL.
+
+   The mapping below shows where the terms of a publisher register meet
+   those of [RFC9943], and where they do not.
+
+
+
+
+
+
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                  [Page 5]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+       +=================+=============+===========================+
+       | Publisher       | RFC 9943    | Relation                  |
+       | register        |             |                           |
+       +=================+=============+===========================+
+       | Publisher       | Issuer      | One class of Issuer.      |
+       +-----------------+-------------+---------------------------+
+       | Published       | Artifact    | What statements are       |
+       | document        |             | about.                    |
+       +-----------------+-------------+---------------------------+
+       | Entry           | (none)      | A record committed to by  |
+       |                 |             | a Signed Statement; not a |
+       |                 |             | Statement itself.         |
+       +-----------------+-------------+---------------------------+
+       | Release         | Statement,  | The object a profile      |
+       | manifest        | in a Signed | would register.           |
+       |                 | Statement   |                           |
+       +-----------------+-------------+---------------------------+
+       | Release         | (none)      | A commitment over entry   |
+       | commitment      |             | digests, carried in the   |
+       |                 |             | manifest.                 |
+       +-----------------+-------------+---------------------------+
+       | Issuer          | Signed      | Same role; the existing   |
+       | signature on    | Statement   | implementation uses a     |
+       | the manifest    | signature   | non-COSE signature.       |
+       +-----------------+-------------+---------------------------+
+       | Anchor in a     | (none)      | Interim evidence of       |
+       | general-purpose |             | existence at a time; not  |
+       | log             |             | a Receipt.                |
+       +-----------------+-------------+---------------------------+
+       | (target)        | Receipt     | What a profile would      |
+       |                 |             | obtain by Registration of |
+       |                 |             | the manifest.             |
+       +-----------------+-------------+---------------------------+
+       | Publisher       | (none)      | An application-level      |
+       | register        |             | sequence of releases; not |
+       |                 |             | a Statement Sequence.     |
+       +-----------------+-------------+---------------------------+
+
+                          Table 1: Terminology map
+
+5.  Requirements for a Publisher Register Profile
+
+   A profile for publisher registers would have to settle the following.
+   Each requirement is stated with what is already clear and what
+   remains open.  None of them is settled by this document.
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                  [Page 6]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+5.1.  R1.  Presentation and commitment
+
+   A release commits to its entries by a single commitment over their
+   digests, so that membership of an entry in a release is checkable and
+   the commitment is reproducible from the set of entry digests alone.
+   The profile has to state the leaf encoding, the ordering, the
+   treatment of duplicate digests, and the empty case, since a release
+   that is a set of entries and a commitment that is over a multiset of
+   digests are different objects.
+
+   Open: whether the manifest itself, a digest of it, or a statement
+   derived from it is the COSE_Sign1 payload; which protected headers a
+   publisher register's Signed Statement carries; and whether the
+   Subject of that Signed Statement is the organization or the release.
+
+5.2.  R2.  Succession, discovery and competing histories
+
+   A release names its predecessor.  When facts are unchanged and only
+   presentation changes, the commitment is unchanged and the
+   predecessor's commitment equals the current one; a relying party must
+   be able to tell that case from a discontinuity or a replay.  The
+   profile therefore has to define a change class derivable from the two
+   commitments, with its algorithm stated, and a predecessor identifier
+   with its syntax, uniqueness domain and resolution method.
+
+   Open, and larger than the above: how a relying party discovers the
+   full sequence of a publisher's releases rather than the ones the
+   publisher chooses to serve it; how it detects omission of an already
+   anchored release; what two releases naming the same predecessor mean;
+   and whether Registration of the predecessor should be a Registration
+   Policy precondition for the successor, which would move enforcement
+   of succession outside the publisher.  A publisher register's chain is
+   legible; without the last of these it is not cryptographically bound
+   against the publisher.
+
+5.3.  R3.  Scope of a verification result
+
+   A publisher register is fetched by URL.  What a URL returns depends
+   on who asks, from where, and how.  A verification result must
+   therefore record the conditions it was obtained under, and a verdict
+   must be defined as a statement about those conditions and no others.
+   The profile has to define the result vocabulary (at minimum pass,
+   fail, inconclusive, not run), the minimum set of request attributes
+   recorded, which byte layer is hashed and counted (network bytes,
+   decoded representation, or stored file), and the list of checks
+   performed and not performed, so that two results are comparable.
+
+
+
+
+
+Meister                    Expires 7 June 2027                  [Page 7]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+   Open: the boundary between what must be recorded to characterize a
+   fetch, what helps explain a discrepancy, and what should not be
+   retained for privacy reasons; and how a disagreement between two
+   results is reported without presuming either is wrong.  The
+   environment field being added to the verdict-record work
+   [I-D.wright-verdict-record] is the natural place for part of this.
+
+5.4.  R4.  Fetching by location
+
+   Artifacts are named in the manifest by path, not by URL.  The profile
+   has to give a host-independent rule for turning a path into a
+   request, or define explicit host profiles, and has to say what a
+   verifier does when a request is redirected.  The existing
+   implementation forbids following redirects and applies the serving
+   host's extension canonicalization, a rule that was found only in the
+   reference verifier's code until an independent implementer tripped
+   over it.
+
+5.5.  R5.  Signing boundary
+
+   The profile has to state, member by member, which parts of the
+   manifest are covered by the publisher's signature and which are
+   recorded only.  Any member that selects how a verifier interprets the
+   rest, such as a specification version, cannot safely be outside the
+   signed set, since an intermediary could change the rules a verifier
+   applies without invalidating the signature.  The existing
+   implementation signs a fixed subset of manifest members and records
+   the rest; that boundary is stated in its specification and is a known
+   weakness, not a feature.
+
+5.6.  R6.  Binding an entry to the registered Signed Statement
+
+   Entries are not Signed Statements.  A reference to an entry from
+   another Signed Statement therefore cannot resolve under a rule whose
+   digest is over a Signed Statement's signing structure.  The profile
+   has to say how an entry is reached from the registered manifest: by
+   the manifest's reference under the common rule, the entry digest, and
+   an inclusion path in the release commitment.  This document takes no
+   position on the common rule itself.
+
+6.  Existing Practice
+
+   One implementation of a publisher register exists, the Data Fidelity
+   Register [DFR-021], operated for five organizations and reproduced
+   independently in two rounds by a third party working from the
+   published specification rather than from the author's code.  It is
+   aligned with [RFC9943] and not conformant to it, in three stated
+   respects: entry digests are over canonical JSON rather than a COSE
+
+
+
+Meister                    Expires 7 June 2027                  [Page 8]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+   structure; manifests are anchored in a general-purpose append-only
+   log rather than registered at a Transparency Service; and the domain
+   model is fixed to facts about organizations.  Three rules that the
+   implementation applied and the specification left implicit were
+   surfaced by the independent rounds and are written down in a proposed
+   revision [DFR-022]; they correspond to R2, R3 and R4 above.
+
+   Two design choices in that implementation bear on R1 and are stated
+   here as choices, not as recommendations: the sealed member names are
+   fixed and ASCII, and sealed values are strings or null, never JSON
+   numbers.  The first removes any dependence on how an implementation
+   sorts non-ASCII member names; the second removes any dependence on
+   how it parses numbers.
+
+   Two observations motivate R3.  In the first, reported to this list on
+   27 November 2026 in the test-vectors thread, a content delivery
+   network injected an analytics script into a sealed page at the edge
+   while the origin was intact; the verifier reported a mismatch,
+   correctly.  In the second, a register answered 403 to command-line
+   clients and 200 to the same request carrying a browser User-Agent,
+   and two clients sharing a User-Agent string but differing elsewhere
+   in their request profile received bodies differing by a few hundred
+   bytes.  Neither the vantage point alone nor the User-Agent alone
+   distinguishes those cases, which is why R3 asks for the full request
+   profile and the byte layer to be part of the result.
+
+7.  Security Considerations
+
+   The strongest claim a publisher register can support is that a
+   published entry is unaltered since it was committed to and anchored,
+   checkable by anyone without trusting the publisher or the tooling.
+   It does not attest that the source is true, that the register is
+   complete, or that an accurately transcribed figure is not misleading
+   in context.  A publisher's own register can establish a violation of
+   what it published; it can never establish compliance with anything,
+   because the publisher chose what to put in it.
+
+   Transformation between origin and consumer is the observed threat.  A
+   verifier that fetches only through the publisher's serving zone can
+   detect it only from the vantage points and client profiles it uses,
+   which is the reason for R3.  A publisher register's succession chain
+   is legible but, absent a Registration Policy enforcing predecessor
+   Registration, not bound against the publisher, which is the reason
+   for R2.  Members of the manifest outside the signed set are a
+   downgrade surface, which is the reason for R5.
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                  [Page 9]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+8.  Privacy Considerations
+
+   A publisher register holds facts about an organization drawn from its
+   public documents and from official records.  Nothing in the model
+   prevents personal data from appearing in a sealed field; a profile
+   would have to state a data-minimization rule rather than rely on
+   current practice, which has been to remove individual names from
+   source material before sealing.  A verification result under R3
+   introduces new data, including a verifier's egress address and
+   request headers; a profile has to say what of that is retained, what
+   is published, and for how long.
+
+9.  IANA Considerations
+
+   This document has no IANA actions.
+
+10.  References
+
+10.1.  Normative References
+
+   [RFC9943]  Birkholz, H., Delignat-Lavaud, A., Fournet, C., Deshpande,
+              Y., and S. Lasker, "An Architecture for Trustworthy and
+              Transparent Digital Supply Chains", RFC 9943, June 2026,
+              <https://www.rfc-editor.org/info/rfc9943>.
+
+10.2.  Informative References
+
+   [DFR-021]  Meister, T., "The Data Fidelity Register, specification
+              version 0.2 (tag v0.2.1)", 17 November 2026,
+              <https://github.com/data-fidelity-register/spec/tree/
+              v0.2.1>.
+
+   [DFR-022]  Meister, T., "Data Fidelity Register, proposed revision
+              v0.2.2", Proposed revision, not yet tagged, 27 November
+              2026, <https://github.com/data-fidelity-
+              register/spec/blob/7697ed6/dfr-v0.2.2-revision.md>.
+
+   [I-D.gruszka-scitt-statement-identification]
+              Gruszka, K., "Requirements and Test Cases for Identifying
+              SCITT Signed Statements", Work in Progress, Internet-
+              Draft, draft-gruszka-scitt-statement-identification-05, 24
+              November 2026, <https://datatracker.ietf.org/doc/draft-
+              gruszka-scitt-statement-identification/>.
+
+
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                 [Page 10]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+   [I-D.wright-verdict-record]
+              Wright, D., "Verdict Records: Results on Claims that Cite
+              Receipts as Evidence", Work in Progress, Internet-Draft,
+              draft-wright-verdict-record-04, 28 November 2026,
+              <https://datatracker.ietf.org/doc/draft-wright-verdict-
+              record/>.
+
+   [I-D.yetis-scitt-figure-receipts]
+              Yetis, Z., "Figure Statements: A SCITT Profile for
+              Published Figures Given to AI Agents", Work in Progress,
+              Internet-Draft, draft-yetis-scitt-figure-receipts-00, 24
+              November 2026, <https://datatracker.ietf.org/doc/draft-
+              yetis-scitt-figure-receipts/>.
+
+Acknowledgements
+
+   Xinghua Zhao reproduced the author's registers independently from the
+   published specification and surfaced the three rules it had left
+   implicit.  Konrad Gruszka's statement identification work is where
+   the reference rule this document defers to is defined.  Justin
+   Dobson, Ziya Yetiş, Darren Wright, Tiago Pinto and Staford Titus S.,
+   in the figure-receipts, decision-receipt and verdict-record threads
+   of November 2026, supplied the observations on verification scope and
+   on what a result does and does not establish that R3 draws on.  Alex
+   Konviser, for the Gravit Open Network Foundation, reported the
+   number-parsing disagreement between two conformant checkers that
+   informs Section 6.  Steven Mih's work on a common statement layer is
+   what this document is written to sit on.
+
+Author's Address
+
+   Thomas Meister
+   Der Apparat
+   Paris
+   France
+   Email: thomas@derappar.at
+   URI:   https://derappar.at
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                 [Page 11]
