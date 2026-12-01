@@ -90,22 +90,22 @@ Table of Contents
    2.  Conventions and Terminology . . . . . . . . . . . . . . . . .   4
    3.  Scope and Charter Fit . . . . . . . . . . . . . . . . . . . .   5
    4.  What RFC 9943 Provides and What It Does Not . . . . . . . . .   5
-   5.  Requirements for a Publisher Register Profile . . . . . . . .   6
-     5.1.  R1.  Presentation and commitment  . . . . . . . . . . . .   7
-     5.2.  R2.  Succession, discovery and competing histories  . . .   7
-     5.3.  R3.  Scope of a verification result . . . . . . . . . . .   8
-     5.4.  R4.  Fetching by location . . . . . . . . . . . . . . . .   8
-     5.5.  R5.  Signing boundary . . . . . . . . . . . . . . . . . .   8
+   5.  Requirements for a Publisher Register Profile . . . . . . . .   7
+     5.1.  R1.  Presentation and commitment  . . . . . . . . . . . .   8
+     5.2.  R2.  Succession, discovery and competing histories  . . .   8
+     5.3.  R3.  Scope of a verification result . . . . . . . . . . .   9
+     5.4.  R4.  Fetching by location . . . . . . . . . . . . . . . .   9
+     5.5.  R5.  Signing boundary . . . . . . . . . . . . . . . . . .   9
      5.6.  R6.  Binding an entry to the registered Signed
-           Statement . . . . . . . . . . . . . . . . . . . . . . . .   9
-   6.  Existing Practice . . . . . . . . . . . . . . . . . . . . . .   9
-   7.  Security Considerations . . . . . . . . . . . . . . . . . . .  10
-   8.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .  11
-   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  11
-   10. References  . . . . . . . . . . . . . . . . . . . . . . . . .  11
-     10.1.  Normative References . . . . . . . . . . . . . . . . . .  11
-     10.2.  Informative References . . . . . . . . . . . . . . . . .  11
-   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  12
+           Statement . . . . . . . . . . . . . . . . . . . . . . . .  10
+     5.7.  R7.  Issuer authority over a register . . . . . . . . . .  10
+   6.  Existing Practice . . . . . . . . . . . . . . . . . . . . . .  11
+   7.  Security Considerations . . . . . . . . . . . . . . . . . . .  12
+   8.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .  12
+   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  13
+   10. References  . . . . . . . . . . . . . . . . . . . . . . . . .  13
+     10.1.  Normative References . . . . . . . . . . . . . . . . . .  13
+     10.2.  Informative References . . . . . . . . . . . . . . . . .  13
 
 
 
@@ -114,7 +114,8 @@ Meister                    Expires 7 June 2027                  [Page 2]
 Internet-Draft             Publisher Registers             December 2026
 
 
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  12
+   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  14
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  14
 
 1.  Introduction
 
@@ -157,11 +158,10 @@ Internet-Draft             Publisher Registers             December 2026
       record where and how it was obtained is not comparable with any
       other.
 
-   Out of scope: whether a published fact is true.  A publisher register
-   can attest that each entry faithfully reflects the source it cites,
-   and nothing more.  How one Signed Statement identifies another is the
-   subject of the statement identification work; this document states
-   requirements on it and defines nothing in its place.
+
+
+
+
 
 
 
@@ -169,6 +169,12 @@ Meister                    Expires 7 June 2027                  [Page 3]
 
 Internet-Draft             Publisher Registers             December 2026
 
+
+   Out of scope: whether a published fact is true.  A publisher register
+   can attest that each entry faithfully reflects the source it cites,
+   and nothing more.  How one Signed Statement identifies another is the
+   subject of the statement identification work; this document states
+   requirements on it and defines nothing in its place.
 
 2.  Conventions and Terminology
 
@@ -211,12 +217,6 @@ Internet-Draft             Publisher Registers             December 2026
       under which it did so.  "Verifier" is used in its ordinary sense;
       it is not an RFC 9943 role.
 
-   A publisher register is not a Transparency Service and does not claim
-   to be one.  Its release succession is not a substitute for a
-   Transparency Service's Statement Sequence and offers none of its non-
-   equivocation guarantees.  The existing implementation anchors
-   manifests in a general-purpose append-only log; that anchor is not a
-   Receipt.
 
 
 
@@ -225,6 +225,13 @@ Meister                    Expires 7 June 2027                  [Page 4]
 
 Internet-Draft             Publisher Registers             December 2026
 
+
+   A publisher register is not a Transparency Service and does not claim
+   to be one.  Its release succession is not a substitute for a
+   Transparency Service's Statement Sequence and offers none of its non-
+   equivocation guarantees.  The existing implementation anchors
+   manifests in a general-purpose append-only log; that anchor is not a
+   Receipt.
 
 3.  Scope and Charter Fit
 
@@ -265,14 +272,7 @@ Internet-Draft             Publisher Registers             December 2026
       commitment, such that a relying party can establish membership of
       a fact in a specific release.
 
-   *  A relation between successive publications, such that a relying
-      party can tell a change of facts from a change of presentation,
-      detect a missing or replaced predecessor, and tell whether it has
-      seen the whole history.
 
-   *  A definition of what an independent verification of a location-
-      addressed publication has established, given that different
-      clients can be served different bytes from one URL.
 
 
 
@@ -282,8 +282,61 @@ Meister                    Expires 7 June 2027                  [Page 5]
 Internet-Draft             Publisher Registers             December 2026
 
 
+   *  A relation between successive publications, such that a relying
+      party can tell a change of facts from a change of presentation,
+      detect a missing or replaced predecessor, and tell whether it has
+      seen the whole history.
+
+   *  A definition of what an independent verification of a location-
+      addressed publication has established, given that different
+      clients can be served different bytes from one URL.
+
    The mapping below shows where the terms of a publisher register meet
    those of [RFC9943], and where they do not.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                  [Page 6]
+
+Internet-Draft             Publisher Registers             December 2026
+
 
        +=================+=============+===========================+
        | Publisher       | RFC 9943    | Relation                  |
@@ -333,7 +386,10 @@ Internet-Draft             Publisher Registers             December 2026
 
 
 
-Meister                    Expires 7 June 2027                  [Page 6]
+
+
+
+Meister                    Expires 7 June 2027                  [Page 7]
 
 Internet-Draft             Publisher Registers             December 2026
 
@@ -389,7 +445,7 @@ Internet-Draft             Publisher Registers             December 2026
 
 
 
-Meister                    Expires 7 June 2027                  [Page 7]
+Meister                    Expires 7 June 2027                  [Page 8]
 
 Internet-Draft             Publisher Registers             December 2026
 
@@ -445,7 +501,7 @@ Internet-Draft             Publisher Registers             December 2026
 
 
 
-Meister                    Expires 7 June 2027                  [Page 8]
+Meister                    Expires 7 June 2027                  [Page 9]
 
 Internet-Draft             Publisher Registers             December 2026
 
@@ -463,6 +519,48 @@ Internet-Draft             Publisher Registers             December 2026
    the manifest's reference under the common rule, the entry digest, and
    an inclusion path in the release commitment.  This document takes no
    position on the common rule itself.
+
+5.7.  R7.  Issuer authority over a register
+
+   A publisher register is served from a host the publisher or its
+   operator controls, and in current practice the signing key is
+   published from the same authority.  A relying party that learns the
+   key from the register's own domain has established that the register
+   is internally consistent, not that it was published by the
+   organization the facts are about.  The profile has to state what
+   binds a key to an organization, and that binding cannot rest on the
+   register's own host.
+
+   Two cases make this harder than it looks for this class of Issuer.
+   The first is delegation.  A register is often operated by a service
+   on the organization's behalf, so the party that signs is not the
+   party the statements are about; in SCITT terms the Issuer and the
+   Subject are different entities, and nothing in the signature says the
+   first was authorized to speak for the second.  The second is
+   rotation: a release signed by a key that has since been retired must
+   remain verifiable, so a profile needs a key history whose authority
+   does not depend on the current key.
+
+   Open: what evidence establishes that a key speaks for a named
+   organization, and whether a profile names an identifier for the
+   organization (a national registration number, a domain bound to a
+   verified name, a decentralized identifier) or leaves it to the
+   Registration Policy; whether the authorization of an operator by an
+   organization is itself a registered statement; and whether the
+   relying party or the Transparency Service is expected to perform the
+   check.  [I-D.laurie-scitt-tmif-profile] takes a position on part of
+   this for software Issuers, requiring out-of-band key binding and
+   forbidding reliance on a key co-hosted in the Issuer's own mutable
+   repository, which a publisher register as currently operated would
+   not satisfy.
+
+
+
+
+Meister                    Expires 7 June 2027                 [Page 10]
+
+Internet-Draft             Publisher Registers             December 2026
+
 
 6.  Existing Practice
 
@@ -489,8 +587,7 @@ Internet-Draft             Publisher Registers             December 2026
    signing key is published at a URL under the operator's control.  A
    Registration Policy of the kind [I-D.laurie-scitt-tmif-profile]
    describes, which requires an Issuer's key to be bound out of band,
-   would not accept that on its own, and a profile has to say what
-   binding it requires of a publisher.
+   would not accept that on its own.  R7 is about that.
 
    Two design choices in that implementation bear on R1 and are stated
    here as choices, not as recommendations: the sealed member names are
@@ -498,14 +595,6 @@ Internet-Draft             Publisher Registers             December 2026
    numbers.  With the first, the sort order of member names cannot
    depend on the implementation.  With the second, there is no number to
    parse, so there is nothing for two parsers to disagree about.  The
-
-
-
-Meister                    Expires 7 June 2027                  [Page 9]
-
-Internet-Draft             Publisher Registers             December 2026
-
-
    six sealed members are always present, null being a value, so the
    question of an absent member does not arise at the entry level; the
    rule that a null member is serialized and digested while an absent
@@ -521,6 +610,14 @@ Internet-Draft             Publisher Registers             December 2026
    clients and 200 to the same request carrying a browser User-Agent.
    Later the same week, two clients that sent the same User-Agent string
    but differed elsewhere in their request received bodies that differed
+
+
+
+Meister                    Expires 7 June 2027                 [Page 11]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
    by a few hundred bytes, and the author does not know which header the
    serving zone keyed on; the byte counts were the only signal.
    Recording the vantage point would not have caught either case and
@@ -554,14 +651,6 @@ Internet-Draft             Publisher Registers             December 2026
    chain is maintained by the publisher and checked against the
    publisher, so it does not bind the publisher; R2 is about closing
    that.  And any manifest member outside the signed set that changes
-
-
-
-Meister                    Expires 7 June 2027                 [Page 10]
-
-Internet-Draft             Publisher Registers             December 2026
-
-
    how a verifier reads the rest is a place where an intermediary can
    alter interpretation without touching the signature; R5 is about
    that.
@@ -577,6 +666,13 @@ Internet-Draft             Publisher Registers             December 2026
    introduces new data, including a verifier's egress address and
    request headers; a profile has to say what of that is retained, what
    is published, and for how long.
+
+
+
+Meister                    Expires 7 June 2027                 [Page 12]
+
+Internet-Draft             Publisher Registers             December 2026
+
 
 9.  IANA Considerations
 
@@ -610,14 +706,6 @@ Internet-Draft             Publisher Registers             December 2026
               November 2026, <https://datatracker.ietf.org/doc/draft-
               gruszka-scitt-statement-identification/>.
 
-
-
-
-Meister                    Expires 7 June 2027                 [Page 11]
-
-Internet-Draft             Publisher Registers             December 2026
-
-
    [I-D.laurie-scitt-tmif-profile]
               Laurie, B., Mathur, A., Santoro, T., Anthonysamy, P., and
               S. de Haas, "A SCITT Profile for Falsifiable System
@@ -632,6 +720,15 @@ Internet-Draft             Publisher Registers             December 2026
               draft-wright-verdict-record-04, 28 November 2026,
               <https://datatracker.ietf.org/doc/draft-wright-verdict-
               record/>.
+
+
+
+
+
+Meister                    Expires 7 June 2027                 [Page 13]
+
+Internet-Draft             Publisher Registers             December 2026
+
 
    [I-D.yetis-scitt-figure-receipts]
               Yetis, Z., "Figure Statements: A SCITT Profile for
@@ -669,4 +766,19 @@ Author's Address
 
 
 
-Meister                    Expires 7 June 2027                 [Page 12]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                 [Page 14]
