@@ -6,15 +6,19 @@ Date: 27 November 2026.
 
 ## Scope, and what does not change
 
-This revision makes three normative additions and two editorial corrections. All
-three additions were raised by the first independent implementation to verify a
-DFR against the published specification rather than against the reference
-verifier, which found that each of them was a rule the reference implementation
-applied but the document did not state.
+This revision makes four normative additions and two editorial corrections. The
+first three additions were raised by the first independent implementation to
+verify a DFR against the published specification rather than against the
+reference verifier, which found that each of them was a rule the reference
+implementation applied but the document did not state. The fourth was raised by
+the third independent implementation to reproduce the Merkle conformance
+vectors, which took the leaf encoding and the sort from the vector file's
+description because the document was silent on both.
 
 Nothing in this revision alters the entry seal, the canonicalization scheme, the
 Merkle construction, the release digest preimage, the signature, or the anchor.
-The three published conformance vector files are unaffected and remain correct.
+The three published conformance vector files remain correct; `live_reference_73`
+now carries its leaves (commit 93180e1).
 Every register conformant with v0.2 remains conformant with v0.2.2. Each addition
 below is either a rule for verifiers, or a field that is recorded rather than
 sealed and that a verifier is required to derive for itself rather than trust.
@@ -218,7 +222,47 @@ the expected hash from the register itself, over the same channel, from the same
 intermediaries. That asymmetry is the whole reason the vantage point and the
 client profile have to be part of the result.
 
-## 4. Editorial: the verification model is not an independent audit
+## 4. Leaf input, ordering and duplicates in the Merkle commitment
+
+### The gap
+
+The specification says the entry seals are sorted lexicographically by
+hexadecimal value and combined with an RFC 6962 Merkle tree. It does not say
+what bytes form each leaf input, whether a seal that occurs more than once among
+a release's entries occurs more than once as a leaf, or what the sort compares.
+All three are fixed by the reference implementation and exercised by the
+conformance vectors. The third independent implementation to reproduce those
+vectors reported that it took the leaf encoding and the sort from the vector
+file's description rather than from the document: the vectors were carrying what
+the prose should.
+
+### Normative text
+
+- The leaf input for a seal is the seal's 64-character lowercase hexadecimal
+  string, encoded as UTF-8 (identical to ASCII for hexadecimal). It is not the
+  32 bytes that string denotes. RFC 6962 then applies its leaf prefix `0x00`
+  before hashing.
+- Seals are sorted by byte-wise comparison of those strings, which for lowercase
+  hexadecimal is lexicographic order. A verifier MUST NOT rely on the order in
+  which entries are served.
+- Duplicate seals are retained. A seal that occurs n times among the entries of a
+  release occurs n times as a leaf. The commitment is over the sorted list of
+  seals, not over the set of distinct seals, and the leaf count equals the entry
+  count.
+- A release with no entries commits to the RFC 6962 empty tree, the SHA-256 of
+  the empty string.
+
+The conformance vectors `leaves_0` through `leaves_5`, `duplicate_seals`,
+`input_order_independence` and `live_reference_73` exercise these rules.
+
+### Note
+
+Retaining duplicates is deliberate. Two entries with identical sealed fields are
+two assertions in the register. If the commitment were taken over distinct seals,
+one of them could be removed from the served register without the commitment
+changing, and the removal would be undetectable.
+
+## 5. Editorial: the verification model is not an independent audit
 
 The build provenance section describes the second engine as one that
 "independently audits" the extracted facts, and the model migration procedure
@@ -245,7 +289,7 @@ Replace:
 The surrounding principle is unchanged and already correct: the models are
 recorded, not sealed, precisely because the pipeline is not part of the claim.
 
-## 5. Editorial: quoted text is compared after typographic normalization
+## 6. Editorial: quoted text is compared after typographic normalization
 
 Add to the sealed-fields section:
 
