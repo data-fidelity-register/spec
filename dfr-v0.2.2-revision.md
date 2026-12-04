@@ -348,3 +348,15 @@ unchanged by this decision.
 A fourth entry vector is to be added, drawn from a correction applied to a live
 register on 27 September 2026, so that the suite covers an entry whose value was
 replaced after publication and whose prior form remains in the anchored record.
+
+## Note for draft -01 (not part of this revision)
+
+Implementation Status, Konrad Gruszka's reproductions, to be stated as he
+reported them on 4 December 2026: at 5345122d (v0.2.1), the eight
+self-contained vectors checked with his own RFC 6962 implementation and with a
+hashlib-only version; at 93180e1, all nine including the 73-leaf reference, with
+two hashlib-only versions, one recursive and one iterative; vector file
+byte-identical at ba642ed. Also for -01: the Vendor Response Form relation
+(signed index of links versus sealed facts drawn from the linked documents), and
+Nicholas Kornoelje's three points on R7 and R2/R3 (pin tier scope, owner name
+and DNSSEC, split-view heads and log enumeration).
