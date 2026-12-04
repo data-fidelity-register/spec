@@ -1,0 +1,840 @@
+
+
+
+
+Network Working Group                                             S. Mih
+Internet-Draft                                        Action State Group
+Intended status: Informational                              L. Lemonnier
+Expires: 7 June 2027                                             iSoluce
+                                                                S. Thaha
+                                                                        
+                                                             R. Malhotra
+                                                         4 December 2026
+
+
+    Typed Signed Statements and Cross-Statement References for SCITT
+                    draft-mih-scitt-common-layer-00
+
+Abstract
+
+   This document collects the rules SCITT profiles and drafts already
+   share for carrying, typing, identifying, referencing and ordering
+   records as Signed Statements, citing each; it defines no record
+   format and no new mechanism.
+
+Status of This Memo
+
+   This Internet-Draft is submitted in full conformance with the
+   provisions of BCP 78 and BCP 79.
+
+   Internet-Drafts are working documents of the Internet Engineering
+   Task Force (IETF).  Note that other groups may also distribute
+   working documents as Internet-Drafts.  The list of current Internet-
+   Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+   Internet-Drafts are draft documents valid for a maximum of six months
+   and may be updated, replaced, or obsoleted by other documents at any
+   time.  It is inappropriate to use Internet-Drafts as reference
+   material or to cite them other than as "work in progress."
+
+   This Internet-Draft will expire on 7 June 2027.
+
+Copyright Notice
+
+   Copyright (c) 2026 IETF Trust and the persons identified as the
+   document authors.  All rights reserved.
+
+
+
+
+
+
+
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 1]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   This document is subject to BCP 78 and the IETF Trust's Legal
+   Provisions Relating to IETF Documents (https://trustee.ietf.org/
+   license-info) in effect on the date of publication of this document.
+   Please review these documents carefully, as they describe your rights
+   and restrictions with respect to this document.  Code Components
+   extracted from this document must include Revised BSD License text as
+   described in Section 4.e of the Trust Legal Provisions and are
+   provided without warranty as described in the Revised BSD License.
+
+
+1.  Introduction
+
+1.1.  Problem Statement
+
+   Drafts that register records as Signed Statements [RFC9943] repeat a
+   thin common layer in ways that do not line up:
+
+   *  Identification: [RFC9943] defines no statement identifier; iss and
+      sub group statements but do not select one ([SLIDES-127-ID], slide
+      22).  Three identifier rules appear in the sources (Section 5),
+      and they can select the same statement with different values
+      ([CEG], Section 5.2; [STMT-ID], Section 5.4).
+   *  Typing: in the IETF 127 use case, what a statement is about and
+      what it asserts sit in the payload ([SLIDES-127-ID], slide 25),
+      which is opaque to the TS ([RFC9943], Section 3).  No COSE header
+      parameter is allocated for them ([SLIDES-127-ID], slide 24); only
+      [AEE] (Section 5) carries a statement type in the protected
+      header.
+   *  References: one source carries references in the protected header
+      ([CPB], Section 9.3), another in the payload ([CEG], Section 5.3),
+      visible only to a party that reads the payload.  A verifier built
+      for one placement does not see references carried in the other, so
+      two implementations that each follow their own source can miss
+      each other's references.
+
+   This document collects the rules the sources share, adds no new
+   mechanism, and lists what they leave open (Section 11); every
+   requirement cites the source section it restates.  Record semantics
+   stay with the record drafts (the charter excludes payload data
+   formats, Non-Goal 4 of [CHARTER]).  Record-layer topics are left to
+   other documents (Appendix A).  Section 9 lists the cases.
+
+   SCITT-TMIF [TMIF] defines statement types for provenance, independent
+   replay, audit and system manifests, and uses CWT cti to link its own
+   statement types ([TMIF], Sections 3.1 to 3.5).  This document
+   addresses the common rules needed to resolve and compare references
+   across statement types and Transparency Services.
+
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 2]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+2.  Conventions and Terminology
+
+   The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT",
+   "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and
+   "OPTIONAL" in this document are to be interpreted as described in
+   BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all
+   capitals, as shown here.
+
+   Requirement keywords in this document restate the requirement of the
+   source cited with them; this document adds no requirements of its
+   own.
+
+   Terms such as Issuer, Transparency Service (TS) and Registration
+   Policy are as in [RFC9943].  A statement reference names a target
+   Signed Statement and its identifier rule, the algorithm and exact
+   input bytes that compute the value ([STMT-ID], Section 4.1, A1).
+
+3.  Envelope
+
+   Records travel in COSE_Sign1 Signed Statements with iss and sub in
+   the protected CWT Claims ([RFC9943], Section 6; [AEE], Section 5),
+   but not always as the payload: [AAC] (Section 3.3) registers a
+   separate Signed Statement whose payload is the record's 32-byte
+   identifier, and its Producer Envelope is not an [RFC9943] Signed
+   Statement.
+
+   The protected content type (label 3) names the payload format
+   ([RFC9943], Section 6 and Figure 5).  [AEE] (Section 5) uses one
+   content type per encoding for all statement types, with the type in a
+   CWT claim (aee_type) required to equal the payload's type field;
+   [AAC] (Section 3.3) uses a content type specific to what it
+   registers; this document does not choose (Open Issue 2).
+
+   On encoding: [AEE] encodes payloads with the Core Deterministic
+   Encoding Requirements of [RFC8949], Section 4.2.1 (Section 5), or a
+   statement MAY instead be I-JSON that MUST be canonicalized (JCS)
+   before signing or hashing (Section 5.1); a single Evidence Chain MUST
+   use one encoding throughout (Section 5.1).  [VERDICT] (Sections 2.1
+   and 3.1) carries a canonical JSON record as the payload, and re-
+   serializing the parsed record MUST give the same bytes.  [DET-ENC]
+   (Sections 3 and 4.1) lets the producer of a COSE Hash Envelope
+   declare the encoding it applied in a deterministic-encodings
+   protected header parameter, which a producer SHOULD include.  In
+   [CPB] (Section 5) each payload class declares exactly one
+   canonicalization algorithm, and verifiers MUST NOT guess it from the
+   payload shape.
+
+
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 3]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+4.  Statement Typing
+
+   The IETF 127 use case names an object type (subjectType, what is
+   registered, media-type-like) and a statement type (statementType,
+   what is asserted, beside its RegPolicy).  Its trust declaration and
+   withdrawal have the same subject and Registration Policy and differ
+   only in statement type, and this metadata "could be carried in a COSE
+   header instead" ([SLIDES-127-ID], slide 25).  [RFC9943] leaves
+   additional registration checks to the implementation (Section 5.1.1)
+   and notes that an Issuer can make multiple and amended Statements
+   about one Artifact (Section 6), so equal iss and sub do not make two
+   statements the same.
+
+5.  Statement Identification
+
+5.1.  Identifier Rules
+
+   [STMT-ID] proposes requirements for a future scheme, as input, not
+   working group consensus (Section 4).
+
+   Under A1 (Section 4.1) a reference has an unambiguous target and
+   matching rule; a digest-based scheme defines the hash algorithm,
+   input bytes and encoding, which a profile may supply instead of each
+   reference.  Missing inputs or unsupported rules cannot produce a
+   successful match (Section 4.1); its test cases report such a
+   reference as indeterminate (Section 6).  Under proposed A3
+   (Section 4.3), matching does not depend on the registering TS.  A
+   match is not signature validity, Issuer trust or registration
+   ([SLIDES-127-ID], slide 24).
+
+   Three rules appear in the sources; [STMT-ID] (Section 5.1) presents
+   the first as illustrative, not as the identity:
+
+   *  ToBeSigned: SHA-256 over the COSE Sig_structure, which binds the
+      protected header, external_aad and payload but not the unprotected
+      header ([STMT-ID], Section 5.1).
+   *  Statement id: SHA-256 over the deterministic CBOR of a label-
+      prefixed array of the protected header and payload, excluding
+      signature and unprotected header ([CEG], Section 5.2; known-answer
+      vector in its Appendix B.3).
+   *  Envelope bytes: SHA-256 over the exact bytes of the cited item,
+      for a COSE_Sign1 the whole envelope ([VERDICT], Sections 2.1 and
+      7).
+
+
+
+
+
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 4]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   Two different digests over two named objects of one statement are not
+   by themselves an error ([STMT-ID], Section 5.4).  A CBOR item has
+   more than one valid encoding, so a digest over transmitted bytes
+   holds only if the bytes and their canonicalization are pinned
+   ([SLIDES-127-ID], slide 23; [STMT-ID], Section 2.1).
+
+5.2.  Digest Roles
+
+   [COMPOSITION] requires a profile to state which object and exact
+   bytes each digest covers (Section 4.1), and forbids substituting raw,
+   hexadecimal and prefixed-text forms (Section 4.2).  The sources use
+   six roles:
+
+   *  Record digest, over one record: its canonical encoding in [AEE]
+      Section 6.7.1 (record-hash); its exact bytes in [VERDICT]
+      Section 2.1, which a checker computes from the bytes it holds
+      (Section 4.2).
+   *  Evidence citation, over the exact bytes of an item a record cites,
+      for a signed envelope including the envelope; another digest of
+      the item, such as one over its payload, does not replace it
+      ([VERDICT], Sections 2.2 and 7).
+   *  Signer-independent record id, over the canonical record minus
+      named exclusions, so re-signing does not change it: [AAC] Sections
+      2 and 3.1 (capsule_id); [CPB] Section 6 (derived identifier).
+   *  Chain link, over the predecessor record in the same chain: [AEE]
+      Section 6.7.1 (prev_hash); [AAC] Section 5.5.4 (chain).
+   *  Request binding, over the request as sent or received: [AEE]
+      Section 6.7 (call_digest, computed alike by both sides); [ER]
+      Section 3.8, where requesters SHOULD record each request, signed,
+      in the encoding transmitted, at or before transmission, and
+      deterministic encoding SHOULD be used, so a refusal identified
+      only by digest can be correlated.
+   *  Shared subject digest, over the subject several records describe:
+      [COMPOSITION] Section 4.1 (subject_digest).
+
+   Values in different roles need not be equal for one action
+   ([COMPOSITION], Sections 4.1 and 6.3.2); [CPB] (Section 9) names a
+   cited digest's role with type and purpose.
+
+6.  Cross-Statement References
+
+   [OBJ-BIND] (Section 17) requires a profile to state its placement and
+   a verifier to know which is authoritative; a profile selects exactly
+   one carrier ([CPB], Section 9.2).  Two placements are defined.
+
+   In the protected header: cpb-refs carries typed digest references
+   (type, purpose, digest_alg, digest) and MUST NOT occur in the
+   unprotected header ([CPB], Section 9.3), which the signature does not
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 5]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   cover ([RFC9052], Section 4.4); [STMT-ID] (Appendix A.1) has a
+   private-use example only.  Such a reference is signed and readable
+   without the payload, which is opaque to the TS ([RFC9943],
+   Section 3).
+
+   In the payload: refs holds [2, digest] arrays with named roles, the
+   digest being a row id, not the statement id of Section 5 ([CEG],
+   Section 5.3); a statement whose cited rows are not yet held is
+   "waiting", and waiting never becomes valid by default (Section 6.4).
+   A verdict record's evidence array cites each item by the SHA-256 of
+   its exact bytes and names the format by whose rules the item is
+   verified ([VERDICT], Sections 2.2 and 7).
+
+   One statement has several digests (exact bytes, to-be-signed
+   structure, profile-selected fields); a checker given a digest without
+   its rule cannot tell which bytes it names, so a rule comparing a
+   reference with a cited item takes the digest rule as an input and
+   names the result when it is absent ([VERDICT], Section 7).  A pinned
+   vector's reference digest matches under the to-be-signed rule, not
+   under the exact-envelope rule, and is indeterminate with no rule
+   ([PRIA-REF]).  A list note proposes that a statement-reference
+   mechanism permitting digest-based identification MUST specify,
+   directly or by normative profile reference, the derivation and
+   comparison context that determines what the digest identifies and
+   when independent references compare ([LIST-NOTE], Section 2).
+
+   [EL] (Section 5) links evidence-store records with a closed,
+   registered vocabulary (cites, adjudicates, supersedes, amends,
+   acknowledges, rebuts, disputes, resolves, closes; Section 14.2), and
+   a link MUST NOT mutate its target.  In [BUNDLE] (Section 4) citation
+   closure has a declared depth (default 2); each cited target within it
+   MUST be supplied or listed once as missing and MUST NOT be silently
+   dropped, and a verifier MUST report the depth it applied.
+
+   In either placement ([OBJ-BIND], Section 9), a verifier MUST NOT
+   trust a URI by itself, and a retrieved statement MUST match the
+   digest when one is present; a successful check means the referenced
+   statements and receipts satisfy the selected policy, not that their
+   claims are true (Section 18).
+
+7.  Order, Time and Completeness from Signed Data
+
+   TS order need not match issuance order unless the Registration Policy
+   says so, and an Issuer can submit only some statements ([RFC9943],
+   Sections 9.1 and 9.3).  In [OAR] (Section 8.2) the key and time used
+   to check a signature do not come from the signer, and order comes
+   from signed checkpoints, not a Receipt's leaf index; for
+   RFC9162_SHA256 a Receipt's tree size and leaf index are outside its
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 6]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   signed protected header, so [VCP] (Section 8.5) takes neither from a
+   Receipt.  In [VERDICT] a checker needs a key shown to belong to the
+   party the record names and sets the upper time bound itself, and a
+   time the issuer states is not one (Section 3); every input a step
+   relies on MUST come from outside the issuer's reach, with one stated
+   exception for issuer values a rule names (Section 4.2).
+
+   A conforming store's commitment substrate MUST supply append order,
+   inclusion, consistency and checkpoint identity; a Receipt proves
+   inclusion only, and consistency comes only from consistency proofs
+   ([EL], Section 8).  Signed bounds:
+
+   *  a checkpoint {count, head_digest, at}, log size inside the signed
+      data ([OAR], Section 9.3);
+   *  an epoch statement with first_seq, last_seq, count and a Merkle
+      root over its record digests, continuity checked at registration
+      ([AEE], Sections 6.7.4 and 7);
+   *  a separately signed checkpoint of a chain's head (highestSeq,
+      headHash) ([NOA], Section 5.2);
+   *  a chain_head (seq, receipt_id, digest) anchored outside the
+      mutable store, to detect tail truncation ([CPR], Section 6).
+
+   In [BUNDLE] (Section 6) a verifier MUST report graph closure,
+   interval coverage and per-record membership independently, and MUST
+   NOT report whole-range completeness from endpoint inclusion alone.
+   [ER] (Section 8.1.3) binds a returned checkpoint range to the
+   requester's anchor by a consistency proof.  Sequence numbers in one
+   actor's chain detect gaps ([VCP], Section 8.5); [VCP] (Section 9,
+   item 2) records as open that its AnchorRecord count is not yet
+   covered by the AnchorRecord signature.  Limits, in the sources'
+   terms: an unrecorded event is detectable only through another record
+   implying it ([VCP], Section 8.5); omissions only up to the latest
+   checkpoint, and only where log size comes from signed data ([OAR],
+   Section 9.3); completeness against records never presented is not a
+   property of the presented set ([NOA], Section 5.2); completeness
+   holds over a declared population (account, rail, window), which the
+   report MUST name ([CED-CORE], Section 12); for decisions the
+   population is decider, channel, window ([CED-DEC], Section 3).
+
+8.  Registration Policy Hooks
+
+   A TS MUST maintain a Registration Policy; further checks are up to
+   the implementation ([RFC9943], Section 5.1.1).
+
+   [AEE] refuses some statement types until a statement with a cited
+   payload digest is registered on the same TS (Section 7), and its
+   protected-header type claim (Section 5) lets a policy admit or refuse
+   by type without the payload.  No source defines such checks over
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 7]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   protected-header references (Open Issue 5).  The TS MUST make enough
+   available for an Auditor to reproduce its checks ([RFC9943],
+   Section 5.1.1.2).
+
+9.  Use Cases
+
+   A later revision gives each case one accepted and one refused
+   example.
+
+   *  Payment dispute, 120 EUR approved, 150 EUR receipted: [DPS]
+      Section 6.2; [DISPUTE] Section 2.
+   *  Software release registered at two services: [DPS] Section 8.1;
+      [STMT-ID] Section 4.4 (A4).  On two Transparency Services, one
+      entering the submitted bytes and one the SHA-256 of the
+      Sig_structure, one statement has a different leaf on each, and a
+      Receipt cannot be checked without the service's rule ([DPS],
+      Sections 7 and 11).  By this document's reading of [RFC9052]
+      (Section 4.4), a changed issuer-signature byte leaves the
+      Sig_structure unchanged, so one inclusion check passes while the
+      exact-envelope and signature checks fail; with no rule named, a
+      reference comparison is indeterminate ([PRIA-REF]).
+   *  Results of checks on records ([VERDICT], Sections 2.1, 2.2, 7 and
+      9; vectors at commit ef6be3d21182f53fc699066b877c6c26d67e3461,
+      folder scitt-composition): two versions of one verdict record cite
+      a publisher's signed list of statement digests by the SHA-256 of
+      its exact bytes, naming the rule.  Accepted: version 2 cites the
+      list at sequence 4, which hashes to
+      62c1670ff2ee6a2a4e0fb7a7a2bcdcbdae9c7c3d5de81855cd4404f06673507e.
+      Refused: version 1 cites the list at sequence 3,
+      2acaf7a071b9fcd868dbb2d268586196b9fc58b11bf7fa689a808711fa2ead7e;
+      both lists parse, the bytes differ.  Indeterminate: the protected-
+      header "inputs" reference of version 1, registered as entry
+      a09b20d38d229a688871e9069485c430fa9c96e8e674b78749dc00cbebe41a7e,
+      carries a 32-byte digest but names no identifier rule, and more
+      than one rule gives such a value (Section 5; [STMT-ID],
+      Section 4.1; [VERDICT], Section 7).  A result of a check on
+      records is not a RATS Attestation Result, which a Verifier
+      produces about an Attester ([RFC9334], Sections 4.2 and 8.4).
+   *  Reliance on a published fact, late correction: [FIGURE] Section 7.
+   *  Web crawler conduct: [COLLECTION] Sections 3 and 6.1.
+   *  Post-quantum Issuer: [CEG] Sections 6.1 and 10.2.
+   *  Privacy and erasure; contract variation (no source yet, Open Issue
+      7): [VCP] Section 6.3; [CEG] Section 4.8.
+
+10.  Conformance Test Vectors
+
+   Vectors, in no new format, by the pin each source states:
+
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 8]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   *  [VERDICT] Section 9: commit
+      bfc9ffef482536815467b2c73e29672f30704878.
+   *  [AEE] Appendix A: commit f71ff596f3ed23a9025e6d282c41bd758dfe2784,
+      and the SHA-256 of each file at that commit.
+   *  [CEG] Appendix B: commit 732c44847cc8d0e3bd2779fd186b504478584623,
+      and the SHA-256 of each file at that commit.
+   *  [NOA] Section 12: commit 4764cab (as abbreviated); [PRIA-REF]:
+      URL.
+   *  [STMT-ID] Section 6 and Appendix A: bytes in the document itself.
+   *  No commit stated: [CPB] Section 15.1.1 (a branch); [OAR]
+      Section 10; [CPR] Section 9; [DET-ENC] and [VCP] front matter.
+
+   A vector freezes only after two implementations maintained by
+   different parties consume the same published bytes and match every
+   pinned expectation; changing an input byte, profile pin, expectation,
+   canonicalization rule or mapping restarts that requirement
+   ([COMPOSITION], Section 8.1.6).  This document proposes that a case
+   in Section 9 count as settled under the same rule.
+
+11.  Open Issues
+
+   1.  Where object and statement type go: payload, CWT claim ([AEE]),
+       or an unallocated COSE header ([SLIDES-127-ID], slides 24-25,
+       43).
+   2.  Whether a content type names the payload format generically or
+       the registered object specifically ([AEE] versus [AAC]).
+   3.  Whether a record has one signed byte form; [AEE] (Section 5.1)
+       allows CBOR or JSON, one encoding per chain, never both in one
+       chain; [VERDICT] (Section 2.1) has one canonical form; no source
+       forbids a second form across chains or profiles.
+   4.  Which identifier rule, if any, is the default; the sources select
+       none ([STMT-ID], Section 2.1).
+   5.  Whether a TS refuses statements whose protected-header references
+       cite ones it has not registered; [AEE] (Section 7) does so for
+       payload digests; in [CEG] (Section 6.4) the verifier waits.
+   6.  Whether SCITT adopts a relation vocabulary for Signed Statements
+       (none: [SLIDES-127-ID], slide 24); [EL] (Sections 5 and 14.2)
+       defines one for evidence-store records.
+   7.  A source for the contract-variation use case.
+   8.  Whether every CBOR digest preimage should be deterministically
+       encoded, not per profile ([AEE], Section 5; [DET-ENC]); so too
+       for JSON in COSE_Sign1 ([AEE], Section 5.1; [VERDICT],
+       Section 3.1), where [VERDICT] sorts by UTF-16 code units over
+       ASCII-only names, equal to code-point order (Section 2.1).
+   9.  Which bytes a reference cites once a Receipt is added later in
+       the unprotected header, making a Transparent Statement
+       ([VERDICT], Section 3.1; [RFC9943], Section 7): a digest over the
+       whole envelope differs before and after, while one over the
+
+
+
+Mih, et al.                Expires 7 June 2027                  [Page 9]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+       Sig_structure does not ([STMT-ID], Sections 5.1 and 5.4).
+       Proposed answer, not yet agreed: a reference cites the SHA-256 of
+       the Signed Statement as registered: the COSE_Sign1 encoding with
+       CBOR tag 18 retained, the unprotected header as the one-byte
+       empty map (0xa0), and the protected header, payload and signature
+       as the bytes registered, not re-encoded.  [CCF] (Section 2.2,
+       data-hash) and [MMR] (Section 4.1, entry-digest) hash the
+       statement as registered with an empty unprotected header map for
+       the entry, so, with that map encoded as 0xa0, a reference and a
+       Receipt name the same bytes.  The Issuer signature is checked as
+       a separate step.
+
+12.  Security Considerations
+
+   As stated where they arise: a match is not signature validity, Issuer
+   trust or registration, and unpinned bytes admit many encodings
+   (Section 5); unprotected-header references are unsigned (Section 6);
+   unsigned counts or heads bound nothing (Section 7).
+
+13.  Privacy Considerations
+
+   A protected-header reference is visible to the TS and any reader even
+   if the payload is withheld or encrypted; erasure ([VCP], Section 6.3
+   crypto-shredding; [CEG], Section 4.8 blinding) leaves it unchanged.
+
+14.  IANA Considerations
+
+   No IANA actions; the cited sources request their own registrations.
+
+15.  References
+
+15.1.  Normative References
+
+   [RFC2119]  IETF, "Key words for use in RFCs to Indicate Requirement
+              Levels", BCP 14, RFC 2119, March 1997,
+              <https://www.rfc-editor.org/rfc/rfc2119>.
+
+   [RFC8174]  IETF, "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key
+              Words", BCP 14, RFC 8174, May 2017,
+              <https://www.rfc-editor.org/rfc/rfc8174>.
+
+   [RFC8949]  "Concise Binary Object Representation (CBOR)", STD 94,
+              RFC 8949, December 2020,
+              <https://www.rfc-editor.org/info/rfc8949>.
+
+   [RFC9052]  "CBOR Object Signing and Encryption (COSE): Structures and
+              Process", STD 96, RFC 9052, August 2022,
+              <https://www.rfc-editor.org/info/rfc9052>.
+
+
+
+Mih, et al.                Expires 7 June 2027                 [Page 10]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   [RFC9943]  "An Architecture for Trustworthy and Transparent Digital
+              Supply Chains", RFC 9943, June 2026,
+              <https://www.rfc-editor.org/info/rfc9943>.
+
+15.2.  Informative References
+
+   [AAC]      "An Agent Action Capsule Profile for SCITT", Work in
+              Progress, Internet-Draft, draft-mih-scitt-agent-action-
+              capsule-06, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-mih-scitt-
+              agent-action-capsule-06>.
+
+   [AEE]      "Agent Execution Evidence: A SCITT Profile for Verifiable
+              Records of AI Agent Runs", Work in Progress, Internet-
+              Draft, draft-thaha-scitt-agent-execution-evidence-03,
+              December 2026, <https://datatracker.ietf.org/doc/html/
+              draft-thaha-scitt-agent-execution-evidence-03>.
+
+   [BUNDLE]   "AAC Evidence Bundle", Work in Progress, Internet-Draft,
+              draft-mih-zhang-agent-disclosure-bundle-03, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-mih-zhang-
+              agent-disclosure-bundle-03>.
+
+   [CCF]      "CCF Profile for COSE Receipts", Work in Progress,
+              Internet-Draft, draft-ietf-scitt-receipts-ccf-profile-06,
+              October 2026, <https://datatracker.ietf.org/doc/html/
+              draft-ietf-scitt-receipts-ccf-profile-06>.
+
+   [CED-CORE] "Spend Receipts and Payment Rail Reconciliation for AI
+              Agents", Work in Progress, Internet-Draft, draft-dogru-
+              cedulon-core-06, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-dogru-
+              cedulon-core-06>.
+
+   [CED-DEC]  "Cedulon Decision Profile: Reconciling an Agent's
+              Decisions Against Its Effects", Work in Progress,
+              Internet-Draft, draft-dogru-cedulon-decision-profile-04,
+              October 2026, <https://datatracker.ietf.org/doc/html/
+              draft-dogru-cedulon-decision-profile-04>.
+
+   [CEG]      "Signed Attestation Rows of the CIRIS Epistemic Grammar
+              and Their Relationship to SCITT", Work in Progress,
+              Internet-Draft, draft-moore-scitt-ciris-ceg-04, November
+              2026, <https://datatracker.ietf.org/doc/html/draft-moore-
+              scitt-ciris-ceg-04>.
+
+
+
+
+
+
+Mih, et al.                Expires 7 June 2027                 [Page 11]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   [CHARTER]  "Supply Chain Integrity, Transparency, and Trust (scitt)
+              charter, revision 01", March 2026,
+              <https://datatracker.ietf.org/doc/charter-ietf-scitt/01/>.
+
+   [COLLECTION]
+              "Attested Conduct for Anonymous Web Data Collection: Use
+              Cases, Requirements, and a Tiered Model", Work in
+              Progress, Internet-Draft, draft-mckenna-webbotauth-
+              collection-attestation-03, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-mckenna-
+              webbotauth-collection-attestation-03>.
+
+   [COMPOSITION]
+              "Agent Accountability: Composition and Conformance", Work
+              in Progress, Internet-Draft, draft-mih-sato-agent-
+              accountability-composition-02, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-mih-sato-
+              agent-accountability-composition-02>.
+
+   [CPB]      "Canonicalization Declaration for SCITT Signed
+              Statements", Work in Progress, Internet-Draft, draft-mih-
+              sokolov-scitt-payload-binding-06, October 2026,
+              <https://datatracker.ietf.org/doc/html/draft-mih-sokolov-
+              scitt-payload-binding-06>.
+
+   [CPR]      "Causal Provenance Receipts for Agent Sessions: A SCITT
+              Profile", Work in Progress, Internet-Draft, draft-bailey-
+              scitt-agent-session-receipt-00, October 2026,
+              <https://datatracker.ietf.org/doc/html/draft-bailey-scitt-
+              agent-session-receipt-00>.
+
+   [DET-ENC]  "Deterministic Encodings for COSE", Work in Progress,
+              Internet-Draft, draft-mih-sokolov-cose-deterministic-
+              encodings-04, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-mih-sokolov-
+              cose-deterministic-encodings-04>.
+
+   [DISPUTE]  "Card-Scheme Dispute Evidence Profile of Signed Decision
+              Receipts", Work in Progress, Internet-Draft, draft-xg-
+              payment-dispute-profile-03, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-xg-payment-
+              dispute-profile-03>.
+
+
+
+
+
+
+
+
+
+Mih, et al.                Expires 7 June 2027                 [Page 12]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   [DPS]      "Decision Provenance for SCITT: binding software releases
+              and agent actions to the decisions behind them", Work in
+              Progress, Internet-Draft, draft-lemonnier-scitt-decision-
+              provenance-03, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-lemonnier-
+              scitt-decision-provenance-03>.
+
+   [EL]       "Evidence Layer", Work in Progress, Internet-Draft, draft-
+              mih-agent-evidence-layer-01, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-mih-agent-
+              evidence-layer-01>.
+
+   [ER]       "An Interaction Model for Requesting Verifiable Evidence",
+              Work in Progress, Internet-Draft, draft-mih-agent-
+              evidence-request-03, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-mih-agent-
+              evidence-request-03>.
+
+   [FIGURE]   "Figure Statements: A SCITT Profile for Published Figures
+              Given to AI Agents", Work in Progress, Internet-Draft,
+              draft-yetis-scitt-figure-receipts-00, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-yetis-scitt-
+              figure-receipts-00>.
+
+   [LIST-NOTE]
+              "Statement identification for IETF 127 (scitt mailing
+              list)", 25 September 2026,
+              <https://mailarchive.ietf.org/arch/msg/scitt/
+              SsHbIj2bDs9TdiAsZ37NFUqt5TM/>.
+
+   [MMR]      "COSE Receipts for MMRs", Work in Progress, Internet-
+              Draft, draft-ietf-scitt-receipts-mmr-profile-01, November
+              2026, <https://datatracker.ietf.org/doc/html/draft-ietf-
+              scitt-receipts-mmr-profile-01>.
+
+   [NOA]      "A SCITT Profile for AI-Agent Action Receipts", Work in
+              Progress, Internet-Draft, draft-noa-scitt-ai-agent-
+              receipt-01, August 2026,
+              <https://datatracker.ietf.org/doc/html/draft-noa-scitt-ai-
+              agent-receipt-01>.
+
+   [OAR]      "Open Action Record (OAR): Authority, Approval and Outcome
+              Evidence for AI Agent Actions", Work in Progress,
+              Internet-Draft, draft-malhotra-scitt-oar-01, November
+              2026, <https://datatracker.ietf.org/doc/html/draft-
+              malhotra-scitt-oar-01>.
+
+
+
+
+
+Mih, et al.                Expires 7 June 2027                 [Page 13]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+   [OBJ-BIND] "SCITT Statement Relationship and Protected Object
+              Binding", Work in Progress, Internet-Draft, draft-nobuo-
+              scitt-protected-object-binding-00, July 2026,
+              <https://datatracker.ietf.org/doc/html/draft-nobuo-scitt-
+              protected-object-binding-00>.
+
+   [PRIA-REF] "agent-evidence-matrix, records/pria-reference", 26
+              November 2026, <https://github.com/Laurent-Lemonnier/
+              agent-evidence-
+              matrix/tree/45fe4b1e2deb03d65770d3b085358c468acb7d4c/
+              records/pria-reference>.
+
+   [RFC9334]  "Remote ATtestation procedureS (RATS) Architecture",
+              RFC 9334, January 2023,
+              <https://www.rfc-editor.org/info/rfc9334>.
+
+   [SLIDES-127-ID]
+              "IETF 127 SCITT Working Group SF (slide N = PDF page N)",
+              November 2026,
+              <https://datatracker.ietf.org/meeting/127/materials/
+              slides-127-scitt-ietf-127-scitt-working-group-sf-00>.
+
+   [STMT-ID]  "Requirements and Test Cases for Identifying SCITT Signed
+              Statements", Work in Progress, Internet-Draft, draft-
+              gruszka-scitt-statement-identification-05, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-gruszka-
+              scitt-statement-identification-05>.
+
+   [TMIF]     "A SCITT Profile for Falsifiable System Transparency and
+              Software Provenance", Work in Progress, Internet-Draft,
+              draft-laurie-scitt-tmif-profile-00, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-laurie-scitt-
+              tmif-profile-00>.
+
+   [VCP]      "A SCITT Profile for Verifiable Audit Trails in
+              Algorithmic Trading: The VeritasChain Protocol (VCP)",
+              Work in Progress, Internet-Draft, draft-kamimura-scitt-
+              vcp-07, November 2026,
+              <https://datatracker.ietf.org/doc/html/draft-kamimura-
+              scitt-vcp-07>.
+
+   [VERDICT]  "Verdict Records: Results on Claims that Cite Receipts as
+              Evidence", Work in Progress, Internet-Draft, draft-wright-
+              verdict-record-05, December 2026,
+              <https://datatracker.ietf.org/doc/html/draft-wright-
+              verdict-record-05>.
+
+
+
+
+
+Mih, et al.                Expires 7 June 2027                 [Page 14]
+
+Internet-Draft             SCITT Common Layer              December 2026
+
+
+Appendix A.  Topics Left to Other Documents
+
+   Record semantics outside this layer, left to other documents:
+   approval binding to the exact action, execution receipts, attempted
+   versus confirmed effect, outcome and settlement records, verdict
+   rules, re-checking granted permissions at commit, salted commitments,
+   agent identity binding, decision and outcome receipts, composition
+   slots, material-action records, signed refusals, and recorded
+   absence.
+
+Contributors
+
+   *  Darren Wright
+   *  Anton Sokolov
+   *  Shaibi Shamsudeen
+   *  Xavier Goshi
+   *  Sankalp Gilda
+   *  Justin Dobson
+
+Acknowledgments
+
+   The authors thank Dick Brooks, Henk Birkholz and Amaury Chamayou.
+
+Authors' Addresses
+
+   Steven Mih
+   Action State Group
+   Email: spec@actionstate.ai
+
+
+   Laurent Lemonnier
+   iSoluce
+   Email: laurent@isoluce.net
+
+
+   Shameer Thaha
+   Email: shameerthaha@gmail.com
+
+
+   Ravish Malhotra
+   Email: ravishoar@gmail.com
+
+
+
+
+
+
+
+
+
+
+Mih, et al.                Expires 7 June 2027                 [Page 15]

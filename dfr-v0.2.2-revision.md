@@ -251,6 +251,14 @@ the prose should.
   count.
 - A release with no entries commits to the RFC 6962 empty tree, the SHA-256 of
   the empty string.
+- Seals are never filtered. Every served entry MUST carry a seal matching
+  `^[0-9a-f]{64}$`; a ledger containing any other value (the historical
+  `NO_HASH_FOUND` sentinel, an empty or absent seal) makes the release invalid.
+  The v0.1 filter step is withdrawn: a filter at this point would let an entry be
+  served outside the commitment, which is exactly what the commitment exists to
+  prevent. `invalid-vectors.json` gains `sentinel_seal_in_release` with the
+  expected outcome, and the reference verifier rejects rather than filters
+  (raised by the third independent reproduction, 3 December 2026).
 
 The conformance vectors `leaves_0` through `leaves_5`, `duplicate_seals`,
 `input_order_independence` and `live_reference_73` exercise these rules.
@@ -315,6 +323,25 @@ not clarifications:
 - **Coverage.** Making omission observable. A register can be completely
   verifiable and badly incomplete, and fidelity says nothing about what was left
   out.
+
+## Decision recorded for v0.3: supersession
+
+Raised by the first independent implementation to replay a supersession case
+(three statements under one subject, two naming the first as predecessor, all
+six reading orders leaving two heads). The register has no predecessor pointer
+at the entry level: lineage is an identifier plus a vault timestamp, and the
+serving layer publishes the most recent non-retired row per identifier. On that
+case the register would serve one head, chosen by a timestamp the publisher
+controls, and the published register would carry no trace that there had been
+two. That is tie-breaking of the kind that masks equivocation.
+
+Decision, for v0.3 and not for this revision since it changes the entry model:
+an explicit `supersedes` reference carried by the superseding entry, naming the
+superseded entry by its seal; a reader that finds two entries superseding the
+same entry reports both heads and leaves the current value undetermined; the
+serving layer does not resolve the fork. The `status` vocabulary (current,
+superseded, corrected) and the keep-or-drop rule for superseded history are
+unchanged by this decision.
 
 ## Conformance suite
 

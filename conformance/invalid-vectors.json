@@ -69,6 +69,19 @@
       },
       "expect": "reject",
       "reason": "The string \"null\" MUST be rejected wherever it appears, to avoid a real-null vs string-null ambiguity."
+    },
+    {
+      "name": "sentinel_seal_in_release",
+      "description": "A served ledger carries an entry whose seal is the historical sentinel NO_HASH_FOUND instead of a 64-character lowercase hex seal.",
+      "input": {
+        "ledger_seals": [
+          "8bc8c04caf29999a681b15683f4b8821b2d65cd32c104f605f9eb5aeec2c471b",
+          "NO_HASH_FOUND",
+          "80394ac42b30a4ed3bad2649c4744802d084f3156f93393bb3d32f42e8234700"
+        ]
+      },
+      "expect": "reject",
+      "reason": "Every served entry MUST carry a seal matching ^[0-9a-f]{64}$. A verifier MUST NOT filter such a value and compute a commitment over the remaining seals (which would give 14f81889e7730a490211ac29cb79c6bbc44cfe7c54e87d23f814a81bbbcddbcc, the leaves_2 root); the release is invalid, since a filtered entry would be served outside the commitment (v0.2.2, section 4)."
     }
   ]
 }
