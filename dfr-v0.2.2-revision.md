@@ -360,3 +360,27 @@ byte-identical at ba642ed. Also for -01: the Vendor Response Form relation
 (signed index of links versus sealed facts drawn from the linked documents), and
 Nicholas Kornoelje's three points on R7 and R2/R3 (pin tier scope, owner name
 and DNSSEC, split-view heads and log enumeration).
+Also for -01 (6 Dec 2026): adopt draft-yetis-scitt-figure-receipts-01 section 6 as
+the R2 precondition (a superseding statement takes effect from its registration;
+the Publisher MUST NOT serve it before it is registered), noting that the existing
+register already anchors a release before serving it and the verifier rejects an
+unanchored release, with the anchor standing in for registration until a
+Transparency Service is used. Cross-reference Justin Dobson's set (ASCII-hex leaf
+input, receipts distinguishable only by index and path) against the leaf-input
+and sibling-pair findings.
+Also for -01 (7 Dec 2026), from Xinghua Zhao's on-list review, all accepted:
+(1) R2: completeness only relative to a named external witness (log index range);
+result names the witness, otherwise "inconclusive about completeness";
+(2) R3 vocabulary gains "fork observed, unresolved" carrying both heads and the
+vantage point of each; (3) no tie-break; any presentation order computed from
+the candidates, never from a clock; (4) precondition "predecessor registered"
+prevents silent omission only; constraining the choice needs "predecessor is the
+service's current head for the subject"; state both; (5) pin owner name, no-CNAME
+rule, degenerate case as stated limitation; pin check records DNSSEC validation
+state under R3; (6) tiers split by claim: pin for current key, rotation chain for
+continuity, registered authorization statement for authority, optional for
+continuity and necessary for authority; (7) DEFECT: key id and algorithm are
+outside the release digest preimage; v0.3 moves them, with the version member,
+into the signed set; (8) counting rule is parties: eight self-contained vectors
+frozen (Zhao Nov; Lemonnier and Gruszka Dec), the 73-leaf live reference vector
+has one party and is NOT frozen; state rule and status.
