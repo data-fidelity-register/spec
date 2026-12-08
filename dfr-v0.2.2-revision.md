@@ -343,6 +343,33 @@ serving layer does not resolve the fork. The `status` vocabulary (current,
 superseded, corrected) and the keep-or-drop rule for superseded history are
 unchanged by this decision.
 
+## Decision recorded for v0.3: source record
+
+The entry seal binds a value to a source by URL. It does not record which bytes
+were read at that URL, when the source was published, or how the source was
+canonicalized before reading. A source that is edited in place after ingestion
+leaves every entry valid and the register silently out of step, and a reader has
+no way to tell which version of the document the register reflects. v0.3 adds a
+per-source record carrying the source name, the URL, the digest of the bytes
+ingested, the source's own publication date, and the canonicalization rule
+applied, named (for JSON sources "jcs-rfc8785", for binary documents the raw
+bytes). The record is a file covered by `file_hashes`, so the signature covers
+it, and entries reference it by source name. The boundary does not move: the
+record states which document was read, not that the document is true. The
+displayed source date on a register page is a presentation of the source name
+convention until this record exists, and is not attested.
+
+## Decision recorded for v0.3: corroboration is not fidelity
+
+An entry may be found in more than one source. v0.2 seals one source per entry
+and says nothing about others. v0.3 allows a recorded, unsealed marker naming a
+second source in which the same value appears, with its own source record. It
+stays out of the seal because the seal attests fidelity to the one source
+cited, and "a second source agrees" is a different assertion with different
+evidence: the second source may itself be derived from the first. A verifier
+does not check it. A reader may weigh it. The marker is therefore recorded,
+like build provenance and `type`, and a register that omits it conforms.
+
 ## Conformance suite
 
 A fourth entry vector is to be added, drawn from a correction applied to a live
@@ -384,3 +411,19 @@ outside the release digest preimage; v0.3 moves them, with the version member,
 into the signed set; (8) counting rule is parties: eight self-contained vectors
 frozen (Zhao Nov; Lemonnier and Gruszka Dec), the 73-leaf live reference vector
 has one party and is NOT frozen; state rule and status.
+Also for -01 (8 Dec 2026), adversaries against requirements: the
+specification's security considerations name three adversaries, an intermediary
+that alters served bytes, a party holding a compromised key, and the operator
+itself; -01 states for each requirement which it addresses. R1 and R6 address
+the intermediary (a changed or dropped entry fails membership). R4 addresses
+the intermediary at the fetch layer (redirects and host rewriting cannot
+substitute content without a recorded fetch condition). R3 addresses none
+directly; it makes the other defenses comparable across verifiers, so an
+intermediary visible from one vantage point is shown rather than argued. R5
+addresses the intermediary and the key holder (a member outside the signed set
+can be altered by either). R2 and R7 are the only requirements that address the
+operator: R2 by making omission and rewriting of history detectable against an
+external witness, R7 by binding the key to the organization through something
+the operator does not control. State plainly that a conforming register
+without R2 enforcement outside the publisher and without R7 defends against
+intermediaries and key loss, not against its own operator.
