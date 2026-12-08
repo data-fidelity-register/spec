@@ -1,0 +1,44 @@
+{
+  "description": "Correction of a published entry on a live register (OpenClassrooms, 27 September 2026). The cited source URL was corrected; the value, label, period and context are unchanged. The entry seal changes because source_url is one of the six sealed fields, the old seal leaves the commitment of the successor release, and the prior release remains served and anchored under /releases/. A conforming implementation recomputes both seals from the six fields, finds the old seal absent from the successor's commitment, and reports the successor's change class as 'facts'.",
+  "canonicalization": "six fields in alphabetical key order, compact separators, raw UTF-8, literal null; SHA-256 lowercase hex",
+  "before": {
+    "release_id": "OpenClassrooms-2026-09-27-74FFA2",
+    "release_commitment": "63003a1b3de25b66427d64cd856c60aa05a1c74c810816f21efa6f2b9019e59a",
+    "row_count": 642,
+    "entry": {
+      "context": "Current score (2024 recertification): 117.4",
+      "label": "Overall B Impact Score",
+      "source_url": "https://www.bcorporation.net/en-us/find-a-b-corp/company/openclassrooms/",
+      "time_period": "2024",
+      "unit": null,
+      "value": "117.4"
+    },
+    "seal": "5c7b8e838d60e7f7fc193477a887631d24de37a10ab543d3434fff08c1435542"
+  },
+  "after": {
+    "release_id": "OpenClassrooms-2026-09-27-A747A5",
+    "release_commitment": "89d2e6a6281915095123c18cb7163a2f14a70d0b3333ae864c070ad009639a11",
+    "row_count": 642,
+    "previous_release_commitment": "63003a1b3de25b66427d64cd856c60aa05a1c74c810816f21efa6f2b9019e59a",
+    "change": "facts",
+    "entry": {
+      "context": "Current score (2024 recertification): 117.4",
+      "label": "Overall B Impact Score",
+      "source_url": "https://www.bcorporation.net/en-us/find-a-b-corp/company/open-classrooms/",
+      "time_period": "2024",
+      "unit": null,
+      "value": "117.4"
+    },
+    "seal": "5f0bd6f9ed72e2952a4ac53b82f07e0dc4f1010993ed02caf1b5648aeaa7281c"
+  },
+  "changed_field": "source_url",
+  "entries_resealed_in_this_release": 91,
+  "expectations": {
+    "old_seal_in_before_commitment": true,
+    "old_seal_in_after_commitment": false,
+    "new_seal_in_before_commitment": false,
+    "new_seal_in_after_commitment": true,
+    "after_change_class": "facts",
+    "before_release_still_served": "/releases/OpenClassrooms-2026-09-27-74FFA2/"
+  }
+}

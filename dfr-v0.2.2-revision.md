@@ -372,9 +372,16 @@ like build provenance and `type`, and a register that omits it conforms.
 
 ## Conformance suite
 
-A fourth entry vector is to be added, drawn from a correction applied to a live
-register on 27 September 2026, so that the suite covers an entry whose value was
-replaced after publication and whose prior form remains in the anchored record.
+A fourth vector file, `conformance/correction-vectors.json`, is drawn from a
+correction applied to a live register on 27 September 2026 (OpenClassrooms,
+release 74FFA2 to A747A5). The cited source URL of 91 entries was corrected by
+one character; no value, label, period or context changed. Each affected seal
+changed because `source_url` is a sealed field, the old seals left the
+successor's commitment, the successor's change class is `facts`, and the prior
+release remains served and anchored under `/releases/`. The vector carries one
+entry in both forms with both seals, both release commitments and the
+predecessor link, so that an implementation can show a correction that is
+invisible on the rendered page and visible in the commitment.
 
 ## Note for draft -01 (not part of this revision)
 
