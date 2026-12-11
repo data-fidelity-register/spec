@@ -352,9 +352,17 @@ leaves every entry valid and the register silently out of step, and a reader has
 no way to tell which version of the document the register reflects. v0.3 adds a
 per-source record carrying the source name, the URL, the digest of the bytes
 ingested, the source's own publication date, and the canonicalization rule
-applied, named (for JSON sources "jcs-rfc8785", for binary documents the raw
-bytes). The record is a file covered by `file_hashes`, so the signature covers
-it, and entries reference it by source name. The boundary does not move: the
+applied, by label. The labels are cited, not restated, so the two definitions
+cannot drift. For JSON sources the rule is "jcs-rfc8785" as defined in Section 2
+of draft-sirkkavaara-vaara-receipt-15: SHA-256 over the JCS (RFC 8785) encoding
+of the JSON value; "JCS" and "jcs-json-v1" are aliases a reader accepts. For
+binary documents (a PDF taken as published) the rule is "octets": SHA-256 over
+the bytes exactly as fetched, with no transformation. -15 has no label for that
+case; its author has said the next revision will define "octets", and that if
+the SCITT common layer names the rule first, that name is used instead, in
+which case the record follows it. The record is a file covered by
+`file_hashes`, so the signature covers it, and entries reference it by source
+name. The boundary does not move: the
 record states which document was read, not that the document is true. The
 displayed source date on a register page is a presentation of the source name
 convention until this record exists, and is not attested.
