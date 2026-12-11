@@ -1,8 +1,11 @@
 {
   "description": "Correction of a published entry on a live register (OpenClassrooms, 27 September 2026). The cited source URL was corrected; the value, label, period and context are unchanged. The entry seal changes because source_url is one of the six sealed fields, the old seal leaves the commitment of the successor release, and the prior release remains served and anchored under /releases/. A conforming implementation recomputes both seals from the six fields, finds the old seal absent from the successor's commitment, and reports the successor's change class as 'facts'.",
   "canonicalization": "six fields in alphabetical key order, compact separators, raw UTF-8, literal null; SHA-256 lowercase hex",
+  "register_host": "https://dfr.openclassrooms.edu/ (formerly ledger.openclassrooms.com, which now redirects there path for path)",
   "before": {
     "release_id": "OpenClassrooms-2026-09-27-74FFA2",
+    "release_url": "https://dfr.openclassrooms.edu/releases/OpenClassrooms-2026-09-27-74FFA2/",
+    "ledger_json_sha256": "a03ce155fdbca581a8b51f6b1505732a4088c6f118128e58ec015be82edd499e",
     "release_commitment": "63003a1b3de25b66427d64cd856c60aa05a1c74c810816f21efa6f2b9019e59a",
     "row_count": 642,
     "entry": {
@@ -17,6 +20,8 @@
   },
   "after": {
     "release_id": "OpenClassrooms-2026-09-27-A747A5",
+    "release_url": "https://dfr.openclassrooms.edu/releases/OpenClassrooms-2026-09-27-A747A5/",
+    "ledger_json_sha256": "d739baffc2f3f20bddf53c4f7eab9c594c67b75057af80ca86336ad11f9c7661",
     "release_commitment": "89d2e6a6281915095123c18cb7163a2f14a70d0b3333ae864c070ad009639a11",
     "row_count": 642,
     "previous_release_commitment": "63003a1b3de25b66427d64cd856c60aa05a1c74c810816f21efa6f2b9019e59a",
@@ -39,6 +44,15 @@
     "new_seal_in_before_commitment": false,
     "new_seal_in_after_commitment": true,
     "after_change_class": "facts",
-    "before_release_still_served": "/releases/OpenClassrooms-2026-09-27-74FFA2/"
+    "before_release_still_served": "https://dfr.openclassrooms.edu/releases/OpenClassrooms-2026-09-27-74FFA2/"
+  },
+  "indeterminate": {
+    "description": "A 32-byte reference to this entry that names no derivation rule cannot be resolved: the seal rule and a SHA-256 over the entry's row as served in ledger.json give different values for the same entry.",
+    "release_id": "OpenClassrooms-2026-09-27-A747A5",
+    "seal_rule_value": "5f0bd6f9ed72e2952a4ac53b82f07e0dc4f1010993ed02caf1b5648aeaa7281c",
+    "served_row_value": "4aa85347a70a88ac1e8df9bd28d203e7d1c245edcd9cb5bed71c1ebdefc54d11",
+    "served_row_byte_rule": "SHA-256 over the bytes of the entry's JSON object exactly as served in ledger.json (file SHA-256 given in after.ledger_json_sha256), from its opening brace to its matching closing brace inclusive, without parsing or re-serialisation; 566 bytes",
+    "served_row_bytes": 566,
+    "expectation": "the two values differ, so a reference carrying either one without naming its rule is indeterminate"
   }
 }
