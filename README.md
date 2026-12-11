@@ -8,7 +8,7 @@ trusting its publisher.
 
 - **Current version:** [`dfr-specification-v0.2.md`](dfr-specification-v0.2.md) (v0.2)
 - **Previous version:** [`dfr-specification-v0.1.md`](dfr-specification-v0.1.md)
-- **Licence:** CC BY 4.0
+- **Licence:** CC BY 4.0 (conformance vectors also BSD-3-Clause, see LICENSE)
 - **Reference verifier:** [data-fidelity-register/verifier](https://github.com/data-fidelity-register/verifier) (MIT)
 
 A Data Fidelity Register attests **fidelity, not veracity**: it proves that a
