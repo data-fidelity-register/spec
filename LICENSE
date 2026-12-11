@@ -26,3 +26,10 @@ Summary:         https://creativecommons.org/licenses/by/4.0/
 The names "Data Fidelity Register" and "DFR" are not licensed by the above.
 This licence covers use of the specification text. It does not convey the right
 to apply the name to a non-conformant variant.
+
+Conformance vectors
+
+The files in the conformance/ directory are additionally available under the
+BSD 3-Clause License (https://opensource.org/license/bsd-3-clause), at the
+choice of the user, so that they can be included in other specifications and
+test suites, including Internet-Drafts as code components.
