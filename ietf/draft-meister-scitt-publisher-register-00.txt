@@ -24,13 +24,15 @@ Abstract
    This document states that problem in SCITT terms and sets out the
    requirements a profile for one class of Issuer, an organization
    publishing facts about itself, would have to meet.  It covers three
-   things the SCITT architecture (RFC 9943) and the statement
-   identification work in the working group do not address: how a set of
-   statements is presented and committed to as one release, how one
-   release succeeds another, and what an independent verification of a
-   release is a statement about.  It does not propose a reference form
-   or a wire format, and it takes no position on the statement
-   identification work now being consolidated in the group.
+   things the SCITT architecture (RFC 9943) and the common statement
+   layer now being consolidated in the working group (typing,
+   identification, references and ordering of Signed Statements) do not
+   address: how a set of statements is presented and committed to as one
+   release, how one release succeeds another, and what an independent
+   verification of a release is a statement about.  It does not propose
+   a reference form or a wire format, and it takes no position on the
+   common layer itself; where its existing practice diverges from that
+   layer, the divergence is stated.
 
 About This Document
 
@@ -40,16 +42,14 @@ About This Document
    implementation of a publisher register exists and is described in
    Section 6 as existing practice; it is aligned with, and not
    conformant to, RFC 9943.  A profile meeting the requirements in
-   Section 5 is intended to follow once the working group's statement
-   identification layer is settled.
+   Section 5 is intended to follow once the working group's common
+   statement layer [I-D.mih-scitt-common-layer] is settled; this
+   document is written to sit on that layer, not beside it.
 
 Status of This Memo
 
    This Internet-Draft is submitted in full conformance with the
    provisions of BCP 78 and BCP 79.
-
-
-
 
 
 
@@ -100,12 +100,12 @@ Table of Contents
            Statement . . . . . . . . . . . . . . . . . . . . . . . .  10
      5.7.  R7.  Issuer authority over a register . . . . . . . . . .  10
    6.  Existing Practice . . . . . . . . . . . . . . . . . . . . . .  11
-   7.  Security Considerations . . . . . . . . . . . . . . . . . . .  12
-   8.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .  12
-   9.  IANA Considerations . . . . . . . . . . . . . . . . . . . . .  13
-   10. References  . . . . . . . . . . . . . . . . . . . . . . . . .  13
-     10.1.  Normative References . . . . . . . . . . . . . . . . . .  13
-     10.2.  Informative References . . . . . . . . . . . . . . . . .  13
+   7.  Implementation Status . . . . . . . . . . . . . . . . . . . .  13
+   8.  Security Considerations . . . . . . . . . . . . . . . . . . .  14
+   9.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .  15
+   10. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  15
+   11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  15
+     11.1.  Normative References . . . . . . . . . . . . . . . . . .  15
 
 
 
@@ -114,8 +114,9 @@ Meister                    Expires 7 June 2027                  [Page 2]
 Internet-Draft             Publisher Registers             December 2026
 
 
-   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  14
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  14
+     11.2.  Informative References . . . . . . . . . . . . . . . . .  15
+   Acknowledgements  . . . . . . . . . . . . . . . . . . . . . . . .  17
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  17
 
 1.  Introduction
 
@@ -123,7 +124,7 @@ Internet-Draft             Publisher Registers             December 2026
    certifications, registrations, headcounts, policies.  It does so
    continuously, across many documents, over years, and official records
    about it (company registers, regulators, certifiers) add to what it
-   publishes directly.  Those facts are now read mostly by machines,
+   publishes directly.  Those facts are increasingly read by machines,
    which extract them, drop the period, the unit and the source, and
    answer questions with whichever copy they found last.  The
    organization has no machine-readable, verifiable record of what it
@@ -131,13 +132,14 @@ Internet-Draft             Publisher Registers             December 2026
    machine fetched is what the organization published.
 
    [RFC9943] defines how a single Signed Statement is registered and how
-   a Receipt attests to that registration.  Work now being consolidated
-   in this working group addresses how one Signed Statement identifies
-   and references another [I-D.gruszka-scitt-statement-identification]
-   [I-D.yetis-scitt-figure-receipts].  Neither says what a publisher's
-   set of statements looks like as a published whole, how that set
-   succeeds the one before it, or what a verification of the set is a
-   statement about.
+   a Receipt attests to that registration.  Work now consolidated in
+   this working group as a common layer [I-D.mih-scitt-common-layer]
+   addresses how a Signed Statement is typed, identified, referenced and
+   ordered, drawing on [I-D.gruszka-scitt-statement-identification] and
+   [I-D.yetis-scitt-figure-receipts] among others.  Neither it nor RFC
+   9943 says what a publisher's set of statements looks like as a
+   published whole, how that set succeeds the one before it, or what a
+   verification of the set is a statement about.
 
    Three questions follow, and they are the scope of this document.
 
@@ -163,8 +165,6 @@ Internet-Draft             Publisher Registers             December 2026
 
 
 
-
-
 Meister                    Expires 7 June 2027                  [Page 3]
 
 Internet-Draft             Publisher Registers             December 2026
@@ -173,16 +173,17 @@ Internet-Draft             Publisher Registers             December 2026
    Out of scope: whether a published fact is true.  A publisher register
    can attest that each entry faithfully reflects the source it cites,
    and nothing more.  How one Signed Statement identifies another is the
-   subject of the statement identification work; this document states
-   requirements on it and defines nothing in its place.
+   subject of the common layer; this document states requirements on it
+   and defines nothing in its place.
 
 2.  Conventions and Terminology
 
    This document uses the terms Issuer, Statement, Signed Statement,
    Transparency Service, Receipt, Registration and Registration Policy
-   as defined in [RFC9943].  The capitalized key words of BCP 14 are not
-   used; the requirements in Section 5 are requirements on a future
-   profile, not conformance requirements of this document.
+   as defined in [RFC9943].  The capitalized key words of BCP 14
+   ([RFC2119], [RFC8174]) are not used; the requirements in Section 5
+   are requirements on a future profile, not conformance requirements of
+   this document.
 
    It adds the following terms.
 
@@ -216,7 +217,6 @@ Internet-Draft             Publisher Registers             December 2026
       release and checked it, together with the record of the conditions
       under which it did so.  "Verifier" is used in its ordinary sense;
       it is not an RFC 9943 role.
-
 
 
 
@@ -405,9 +405,10 @@ Internet-Draft             Publisher Registers             December 2026
    digests are different objects.
 
    Open: whether the manifest itself, a digest of it, or a statement
-   derived from it is the COSE_Sign1 payload; which protected headers a
-   publisher register's Signed Statement carries; and whether the
-   Subject of that Signed Statement is the organization or the release.
+   derived from it is the COSE_Sign1 [RFC9052] payload; which protected
+   headers a publisher register's Signed Statement carries; and whether
+   the Subject of that Signed Statement is the organization or the
+   release.
 
 5.2.  R2.  Succession, discovery and competing histories
 
@@ -444,7 +445,6 @@ Internet-Draft             Publisher Registers             December 2026
 
 
 
-
 Meister                    Expires 7 June 2027                  [Page 8]
 
 Internet-Draft             Publisher Registers             December 2026
@@ -464,12 +464,13 @@ Internet-Draft             Publisher Registers             December 2026
    so that two results are comparable.
 
    A result also has to say what it established about the anchor: that
-   an inclusion proof was verified against the log's signed checkpoint,
-   or that an entry was observed at the log's endpoint.  Those are
-   different claims, and the existing implementation makes the second.
-   A verification result is itself a statement about a publication, of
-   the kind [I-D.laurie-scitt-tmif-profile] defines for an independent
-   rebuild, and a profile could allow it to be registered as one.
+   an inclusion proof was verified against the log's signed tree head
+   [RFC9162], or that an entry was observed at the log's endpoint.
+   Those are different claims, and the existing implementation makes the
+   second.  A verification result is itself a statement about a
+   publication, of the kind [I-D.laurie-scitt-tmif-profile] defines for
+   an independent rebuild, and a profile could allow it to be registered
+   as one.
 
    Open: the boundary between what must be recorded to characterize a
    fetch, what helps explain a discrepancy, and what should not be
@@ -497,7 +498,6 @@ Internet-Draft             Publisher Registers             December 2026
    rest, such as a specification version, cannot safely be outside the
    signed set, since an intermediary could change the rules a verifier
    applies without invalidating the signature.  The existing
-   implementation signs a fixed subset of manifest members and records
 
 
 
@@ -506,6 +506,7 @@ Meister                    Expires 7 June 2027                  [Page 9]
 Internet-Draft             Publisher Registers             December 2026
 
 
+   implementation signs a fixed subset of manifest members and records
    the rest.  The boundary is stated in its specification.  The author
    regards the version member being outside it as a gap to close, not a
    design choice to defend.
@@ -519,6 +520,19 @@ Internet-Draft             Publisher Registers             December 2026
    the manifest's reference under the common rule, the entry digest, and
    an inclusion path in the release commitment.  This document takes no
    position on the common rule itself.
+
+   The common layer requires that a reference carry a digest and that a
+   verifier not trust a URI alone ([I-D.mih-scitt-common-layer],
+   references).  A publisher register meets that for its own statements,
+   which are reached by digest, and deliberately does not meet it for
+   the sources an entry cites: a source is a third party's document at a
+   URI the publisher does not control and that may change, so an entry
+   records the URI and the publisher's reading of it, and the digest of
+   the entry, not of the source, is what the register commits to.
+   Whether a source digest at extraction time should be recorded as
+   evidence, without being a condition of validity, is open, and is the
+   one place where this class of Issuer has to diverge from the layer
+   rather than apply it.
 
 5.7.  R7.  Issuer authority over a register
 
@@ -541,6 +555,13 @@ Internet-Draft             Publisher Registers             December 2026
    remain verifiable, so a profile needs a key history whose authority
    does not depend on the current key.
 
+
+
+Meister                    Expires 7 June 2027                 [Page 10]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
    Open: what evidence establishes that a key speaks for a named
    organization, and whether a profile names an identifier for the
    organization (a national registration number, a domain bound to a
@@ -552,39 +573,111 @@ Internet-Draft             Publisher Registers             December 2026
    this for software Issuers, requiring out-of-band key binding and
    forbidding reliance on a key co-hosted in the Issuer's own mutable
    repository, which a publisher register as currently operated would
-   not satisfy.
+   not satisfy on its own.
 
-
-
-
-Meister                    Expires 7 June 2027                 [Page 10]
-
-Internet-Draft             Publisher Registers             December 2026
-
+   Current practice already carries one form of delegation evidence that
+   is not the register's own host: the register is served under the
+   organization's domain by a DNS delegation (a CNAME [RFC1035] to the
+   operator) and a certificate in the public Certificate Transparency
+   logs [RFC9162] names that host, so the organization has, through its
+   DNS, authorized the operator to serve under its name.  That is
+   authority over a host, not over a key.  Since 3 December 2026 the
+   existing implementation defines a key pin in the organization's DNS,
+   a TXT record [RFC1035] under the register's host naming the
+   publisher's key by digest, so that a verifier compares the key it
+   fetched from the register with the one the organization's DNS names;
+   at the time of writing it is deployed on the author's own register
+   and on one client register, not yet on all five.  An authorization
+   statement signed by the organization and registered as a Signed
+   Statement, naming the operator, is the stronger form; the author
+   regards it as an optional tier for relying parties that need it
+   rather than a condition of validity, since it reintroduces a key the
+   organization has to hold.  It has been said on the working group list
+   (2 December 2026) that typing, binding-method metadata and delegation
+   are candidates for the common layer's next revision; this document
+   records the publisher register's need for all three and takes no
+   position on their form.
 
 6.  Existing Practice
 
    One implementation of a publisher register exists, the Data Fidelity
    Register [DFR-021], operated for five organizations and reproduced
-   independently in two rounds by a third party working from the
-   published specification rather than from the author's code.  It is
-   aligned with [RFC9943] and not conformant to it, in three stated
-   respects: entry digests are over canonical JSON rather than a COSE
-   structure; manifests are anchored in a general-purpose append-only
-   log rather than registered at a Transparency Service; and the domain
-   model is fixed to facts about organizations.  Three rules that the
+   independently by three parties working from the published
+   specification rather than from the author's code, in five
+   implementations in all (two of them in the same week by an author of
+   the common layer and by the author of the statement identification
+   work), each recomputing the published commitments byte for byte at a
+   stated commit.  It is aligned with [RFC9943] and not conformant to
+   it, in three stated respects: entry digests are SHA-256 [FIPS180-4]
+   over a JSON canonicalization that [DFR-021] defines directly, byte by
+
+
+
+Meister                    Expires 7 June 2027                 [Page 11]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+   byte, rather than by reference to a scheme, and that is consistent
+   with [RFC8785] for the restricted object shape used there without
+   depending on it, rather than over a COSE structure [RFC9052];
+   manifests are anchored in a general-purpose append-only log rather
+   than registered at a Transparency Service; and the domain model is
+   fixed to facts about organizations.  Three rules that the
    implementation applied and the specification left implicit were
-   surfaced by the independent rounds and are written down in a proposed
-   revision [DFR-022]; they correspond to R2, R3 and R4 above.
+   surfaced by the first reproductions and are written down in a
+   proposed revision [DFR-022]; they correspond to R2, R3 and R4 above.
+   Two further findings came from the later reproductions and are also
+   in that revision.  The release commitment is a Merkle tree head
+   computed as in [RFC6962] over the entry seals, sorted
+   lexicographically by their hexadecimal value.  Its leaf input (the
+   UTF-8 [RFC3629] bytes of the hexadecimal seal, duplicates retained)
+   had been stated in the first version of the specification and lost in
+   a rewrite; the reproductions recomputed the commitment correctly from
+   the conformance vectors alone, which is the point of vectors, and the
+   prose has been restored.  And the reference verifier filtered a
+   sentinel value standing for an entry without a seal before computing
+   the commitment, so an entry could have been served outside the
+   commitment; the revision now requires every served seal to be a
+   64-character hexadecimal string and makes any other value invalidate
+   the release, in the generator, the reference verifier and a new
+   rejection vector.  The common layer's rule that vectors freeze only
+   after two independent implementations agree is met for this
+   register's commitment vectors.
+
+   One decision taken on a case the reproductions raised is recorded
+   rather than resolved.  Where two entries under one subject each name
+   the same earlier entry as superseded, the implementation's serving
+   layer would publish one head, chosen by a timestamp the publisher
+   controls, with no trace of the fork.  The revision records for a
+   later version an explicit supersession reference carried by the
+   superseding entry and the rule that a reader finding two heads
+   reports both and resolves neither.  That is R2's "detect a break in
+   the chain" applied inside a release, and it is stated here because
+   tie-breaking by a publisher-controlled value is exactly the kind of
+   resolution a verifier must not be made to accept silently.
 
    Two further properties of that implementation are stated here so that
    nobody has to find them.  The anchor check in its published
    verification procedure confirms the entry at the log's endpoint; it
-   does not verify the inclusion proof against the log's signed
-   checkpoint, so what it establishes is observation, not proof, and the
+   does not verify the inclusion proof against the log's signed tree
+   head, so what it establishes is observation, not proof, and the
    author regards that as a gap in the procedure to close in the
    revision rather than a property of the design.  And the publisher's
-   signing key is published at a URL under the operator's control.  A
+   signing key is published at a URL under the operator's control, and
+   its algorithm is constrained by two things the profile does not
+
+
+
+Meister                    Expires 7 June 2027                 [Page 12]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+   choose: what the anchoring log accepts, and what the operator can
+   hold in hardware; the implementation records the algorithm per
+   release so that a change of algorithm is itself a visible event in
+   the chain rather than a silent property of the current key.  A
    Registration Policy of the kind [I-D.laurie-scitt-tmif-profile]
    describes, which requires an Issuer's key to be bound out of band,
    would not accept that on its own.  R7 is about that.
@@ -610,21 +703,52 @@ Internet-Draft             Publisher Registers             December 2026
    clients and 200 to the same request carrying a browser User-Agent.
    Later the same week, two clients that sent the same User-Agent string
    but differed elsewhere in their request received bodies that differed
-
-
-
-Meister                    Expires 7 June 2027                 [Page 11]
-
-Internet-Draft             Publisher Registers             December 2026
-
-
    by a few hundred bytes, and the author does not know which header the
    serving zone keyed on; the byte counts were the only signal.
    Recording the vantage point would not have caught either case and
    recording the User-Agent would not have caught the second.  R3 asks
    for the whole request profile and the byte layer for that reason.
 
-7.  Security Considerations
+7.  Implementation Status
+
+   This section is to be removed before publishing as an RFC.
+
+   This section records the status of known implementations of the
+   publisher register described in Section 6, following [RFC7942].  It
+   is to be removed before publication as an RFC.
+
+   Data Fidelity Register (Der Apparat).  Generator and serving layer,
+
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                 [Page 13]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+      production, five organizations, specification [DFR-021] with the
+      revision [DFR-022] applied.  Reference verifier published at
+      https://github.com/data-fidelity-register/verifier (commit
+      96e862a).  Maturity: production for the register; the anchor check
+      establishes observation, not proof, as stated in Section 6.
+
+   Independent reproductions.  Three parties, five implementations
+      (Xinghua Zhao's counted once, run in two rounds), each from the
+      specification and conformance vectors without the author's code:
+      two rounds by Xinghua Zhao (November 2026); two implementations by
+      Laurent Lemonnier (December 2026, at tag v0.2.1, commit 5345122d);
+      two implementations by Konrad Gruszka (December 2026, at commits
+      5345122d and 93180e1, byte-identical at ba642ed).  All recompute
+      the eight self-contained commitment vectors; the 73-leaf live
+      reference vector, whose leaves were added on 3 December 2026, has
+      been recomputed by Konrad Gruszka's two implementations.
+      Maturity: verification only; none serves a register.
+
+8.  Security Considerations
 
    The strongest claim a publisher register can support is that a
    published entry is unaltered since it was committed to and anchored,
@@ -655,7 +779,14 @@ Internet-Draft             Publisher Registers             December 2026
    alter interpretation without touching the signature; R5 is about
    that.
 
-8.  Privacy Considerations
+
+
+Meister                    Expires 7 June 2027                 [Page 14]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+9.  Privacy Considerations
 
    A publisher register holds facts about an organization drawn from its
    public documents and from official records.  Nothing in the model
@@ -667,27 +798,20 @@ Internet-Draft             Publisher Registers             December 2026
    request headers; a profile has to say what of that is retained, what
    is published, and for how long.
 
-
-
-Meister                    Expires 7 June 2027                 [Page 12]
-
-Internet-Draft             Publisher Registers             December 2026
-
-
-9.  IANA Considerations
+10.  IANA Considerations
 
    This document has no IANA actions.
 
-10.  References
+11.  References
 
-10.1.  Normative References
+11.1.  Normative References
 
    [RFC9943]  Birkholz, H., Delignat-Lavaud, A., Fournet, C., Deshpande,
               Y., and S. Lasker, "An Architecture for Trustworthy and
               Transparent Digital Supply Chains", RFC 9943, June 2026,
               <https://www.rfc-editor.org/info/rfc9943>.
 
-10.2.  Informative References
+11.2.  Informative References
 
    [DFR-021]  Meister, T., "The Data Fidelity Register, specification
               version 0.2 (tag v0.2.1)", 17 November 2026,
@@ -695,9 +819,14 @@ Internet-Draft             Publisher Registers             December 2026
               v0.2.1>.
 
    [DFR-022]  Meister, T., "Data Fidelity Register, proposed revision
-              v0.2.2", Proposed revision, not yet tagged, 27 November
+              v0.2.2", Proposed revision, not yet tagged, 11 December
               2026, <https://github.com/data-fidelity-
-              register/spec/blob/7697ed6/dfr-v0.2.2-revision.md>.
+              register/spec/blob/f16c0e8/dfr-v0.2.2-revision.md>.
+
+   [FIPS180-4]
+              National Institute of Standards and Technology, "Secure
+              Hash Standard (SHS)", FIPS PUB 180-4, August 2015,
+              <https://doi.org/10.6028/NIST.FIPS.180-4>.
 
    [I-D.gruszka-scitt-statement-identification]
               Gruszka, K., "Requirements and Test Cases for Identifying
@@ -705,6 +834,13 @@ Internet-Draft             Publisher Registers             December 2026
               Draft, draft-gruszka-scitt-statement-identification-05, 24
               November 2026, <https://datatracker.ietf.org/doc/draft-
               gruszka-scitt-statement-identification/>.
+
+
+
+Meister                    Expires 7 June 2027                 [Page 15]
+
+Internet-Draft             Publisher Registers             December 2026
+
 
    [I-D.laurie-scitt-tmif-profile]
               Laurie, B., Mathur, A., Santoro, T., Anthonysamy, P., and
@@ -714,21 +850,20 @@ Internet-Draft             Publisher Registers             December 2026
               November 2026, <https://datatracker.ietf.org/doc/draft-
               laurie-scitt-tmif-profile/>.
 
+   [I-D.mih-scitt-common-layer]
+              Mih, S., Lemonnier, L., Thaha, S., and R. Malhotra, "Typed
+              Signed Statements and Cross-Statement References for
+              SCITT", Work in Progress, Internet-Draft, draft-mih-scitt-
+              common-layer-00, 4 December 2026,
+              <https://datatracker.ietf.org/doc/draft-mih-scitt-common-
+              layer/>.
+
    [I-D.wright-verdict-record]
               Wright, D., "Verdict Records: Results on Claims that Cite
               Receipts as Evidence", Work in Progress, Internet-Draft,
-              draft-wright-verdict-record-04, 28 November 2026,
+              draft-wright-verdict-record-05, December 2026,
               <https://datatracker.ietf.org/doc/draft-wright-verdict-
               record/>.
-
-
-
-
-
-Meister                    Expires 7 June 2027                 [Page 13]
-
-Internet-Draft             Publisher Registers             December 2026
-
 
    [I-D.yetis-scitt-figure-receipts]
               Yetis, Z., "Figure Statements: A SCITT Profile for
@@ -737,19 +872,71 @@ Internet-Draft             Publisher Registers             December 2026
               November 2026, <https://datatracker.ietf.org/doc/draft-
               yetis-scitt-figure-receipts/>.
 
+   [RFC1035]  Mockapetris, P., "Domain names - implementation and
+              specification", STD 13, RFC 1035, November 1987,
+              <https://www.rfc-editor.org/info/rfc1035>.
+
+   [RFC2119]  Bradner, S., "Key words for use in RFCs to Indicate
+              Requirement Levels", BCP 14, RFC 2119, March 1997,
+              <https://www.rfc-editor.org/info/rfc2119>.
+
+   [RFC3629]  Yergeau, F., "UTF-8, a transformation format of ISO
+              10646", STD 63, RFC 3629, November 2003,
+              <https://www.rfc-editor.org/info/rfc3629>.
+
+   [RFC6962]  Laurie, B., Langley, A., and E. Kasper, "Certificate
+              Transparency", RFC 6962, June 2013,
+              <https://www.rfc-editor.org/info/rfc6962>.
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                 [Page 16]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
+   [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
+              Code: The Implementation Status Section", BCP 205,
+              RFC 7942, July 2016,
+              <https://www.rfc-editor.org/info/rfc7942>.
+
+   [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
+              2119 Key Words", BCP 14, RFC 8174, May 2017,
+              <https://www.rfc-editor.org/info/rfc8174>.
+
+   [RFC8785]  Rundgren, A., Jordan, B., and S. Erdtman, "JSON
+              Canonicalization Scheme (JCS)", RFC 8785, June 2020,
+              <https://www.rfc-editor.org/info/rfc8785>.
+
+   [RFC9052]  Schaad, J., "CBOR Object Signing and Encryption (COSE):
+              Structures and Process", STD 96, RFC 9052, August 2022,
+              <https://www.rfc-editor.org/info/rfc9052>.
+
+   [RFC9162]  Laurie, B., Messeri, E., and R. Stradling, "Certificate
+              Transparency Version 2.0", RFC 9162, December 2021,
+              <https://www.rfc-editor.org/info/rfc9162>.
+
 Acknowledgements
 
    Xinghua Zhao reproduced the author's registers independently from the
    published specification and surfaced the three rules it had left
-   implicit.  Konrad Gruszka's statement identification work is where
-   the reference rule this document defers to is defined.  Justin
-   Dobson, Ziya Yetiş, Darren Wright, Tiago Pinto and Staford Titus S.,
-   in the figure-receipts, decision-receipt and verdict-record threads
-   of November 2026, supplied the observations on verification scope and
-   on what a result does and does not establish that R3 draws on.  Alex
-   Konviser, for the Gravit Open Network Foundation, reported the
-   number-parsing disagreement between two conformant checkers that
-   informs Section 6.  Steven Mih's work on a common statement layer is
+   implicit.  Laurent Lemonnier and Konrad Gruszka reproduced them again
+   in December 2026, Laurent raising the supersession case and Konrad
+   the leaf-input gap and the sentinel defect.  Konrad Gruszka's
+   statement identification work is where the reference rule this
+   document defers to is defined.  Justin Dobson, Ziya Yetiş, Darren
+   Wright, Tiago Pinto and Staford Titus S., in the figure-receipts,
+   decision-receipt and verdict-record threads of November 2026,
+   supplied the observations on verification scope and on what a result
+   does and does not establish that R3 draws on.  Alex Konviser, for the
+   Gravit Open Network Foundation, reported the number-parsing
+   disagreement between two conformant checkers that informs Section 6.
+   Mark Atwood corrected the author's use of "checkpoint" for what the
+   RFCs call a signed tree head.  The common statement layer edited by
+   Steven Mih, Laurent Lemonnier, Shameer Thaha and Ravish Malhotra is
    what this document is written to sit on.
 
 Author's Address
@@ -759,6 +946,14 @@ Author's Address
    Paris
    France
    Email: thomas@derappar.at
+
+
+
+Meister                    Expires 7 June 2027                 [Page 17]
+
+Internet-Draft             Publisher Registers             December 2026
+
+
    URI:   https://derappar.at
 
 
@@ -781,4 +976,33 @@ Author's Address
 
 
 
-Meister                    Expires 7 June 2027                 [Page 14]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Meister                    Expires 7 June 2027                 [Page 18]
