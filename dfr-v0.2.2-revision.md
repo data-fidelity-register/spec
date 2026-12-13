@@ -402,6 +402,51 @@ evidence: the second source may itself be derived from the first. A verifier
 does not check it. A reader may weigh it. The marker is therefore recorded,
 like build provenance and `type`, and a register that omits it conforms.
 
+## Decision recorded for v0.3: key rotation and the release digest algorithm
+
+The release signing key moves from ECDSA P-256 to ECDSA P-384. A planned
+rotation is not a compromise, and the revocation procedure does not apply to
+it; nothing about the outgoing key is distrusted.
+
+What does not change. Entry seals, the Merkle commitment and `file_hashes`
+stay SHA-256. No entry is resealed, no commitment moves, and every published
+conformance vector, including those pinned by other documents, stays valid.
+A rotation changes how a release is signed, never what it commits to.
+
+The release digest follows the key. A P-384 key signs a SHA-384 digest, so a
+release signed under it carries a SHA-384 `release_digest`, computed over the
+same preimage as today. A new member, `release_digest_algorithm` (`sha256` or
+`sha384`), states which. It sits inside the digest preimage, together with
+`key_id`, the signature algorithm and `spec_version`, which closes the defect
+recorded for -01 on 7 December: none of these may be changed by an
+intermediary without breaking the signature. The transparency-log entry
+carries the release digest under the same algorithm, so the entry's data hash
+remains equal to `release_digest`. A hashedrekord entry with a SHA-384 digest
+and a P-384 key was accepted by the Sigstore staging log on 13 December 2026;
+the production log is confirmed by the first release anchored under the new
+key.
+
+Old releases are never re-signed. Re-signing would erase the evidence of when
+each release was signed. A verifier therefore needs a key history, not a
+single key: for each key, its `key_id`, its algorithm, the URL of its public
+key, and the period during which it signed releases. A release verifies under
+the key whose `key_id` it names, provided its anchor time falls within that
+key's period; the anchor time is the upper bound on when the release existed,
+which is the bound the log can actually prove.
+
+The transition is a recorded event, not something inferred from key material.
+Before the first release under the new key, the publisher anchors a rotation
+statement signed by the outgoing key, naming the incoming key by `key_id` and
+the time from which it signs; the first release under the new key names the
+statement. The DNS key pin is updated to the incoming key once that release
+is served.
+
+Open: where the key history is published, given that it changes over time and
+therefore cannot sit inside any one release's `file_hashes` (the location of
+the revocation statement was left open for the same reason, and the
+/.well-known/ namespace remains excluded); and whether the history is itself
+signed by each key it adds.
+
 ## Conformance suite
 
 A fourth vector file, `conformance/correction-vectors.json`, is drawn from a
