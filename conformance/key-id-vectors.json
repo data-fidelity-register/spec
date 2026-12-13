@@ -1,0 +1,16 @@
+{
+  "description": "The key identifier names its bytes. key_id is \"sha256:\" followed by the lowercase hexadecimal SHA-256 of the DER encoding of the public key's SubjectPublicKeyInfo (RFC 5280, Section 4.1.2.7), which carries the algorithm identifier as well as the key. It is not a digest of the PEM file, of its base64 text, or of the raw key point. This vector is the release signing key of the live registers (ECDSA P-256), as published at https://derappar.at/apparat-public-key.pem.",
+  "algorithm": "ECDSA P-256 (id-ecPublicKey, prime256v1)",
+  "public_key_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE3Irsf8ETWOp+MluXyM9nfBxa2gLo\n7dRhPaRv1YsqGfdhCD0qoVtwXyYaHI9OPN87SXSUR8DwaI9LjkCGTutvtA==\n-----END PUBLIC KEY-----\n",
+  "spki_der_hex": "3059301306072a8648ce3d020106082a8648ce3d03010703420004dc8aec7fc11358ea7e325b97c8cf677c1c5ada02e8edd4613da46fd58b2a19f761083d2aa15b705f261a1c8f4e3cdf3b49749447c0f0688f4b8e40864eeb6fb4",
+  "spki_der_bytes": 91,
+  "expected_key_id": "sha256:8dbe7759bd594f3ec18d8e4285402a19bc946cd0d2b0946f7eaa1324758c80f5",
+  "not_the_key_id": {
+    "sha256_of_pem_file_as_served": "9159d30461c71e29748b2e3234be0308407466204adf51947b12e6c92628bb56",
+    "note": "SHA-256 over the PEM file's bytes, a common mistake: same key, different value. A verifier that produces this has hashed the file, not the key."
+  },
+  "expectations": {
+    "key_id_matches_release_signer": true,
+    "pem_file_digest_equals_key_id": false
+  }
+}

@@ -312,6 +312,30 @@ This records existing practice. It does not change any seal: the seal is over
 the bytes as sealed, and normalization applies to the human or automated
 comparison of a quotation against its source, never to the canonical preimage.
 
+## 7. Editorial: the key identifier names its bytes
+
+Replace the comment on `key_id` in the release manifest ("fingerprint of the
+signing key") with:
+
+> `key_id` is the string `sha256:` followed by the lowercase hexadecimal
+> SHA-256 of the DER encoding of the publisher's public key as a
+> SubjectPublicKeyInfo structure (RFC 5280, Section 4.1.2.7). It is not a digest
+> of a PEM file, of its base64 text, or of the raw key point. A verifier fetches
+> the key from `public_key_url`, re-encodes it as SubjectPublicKeyInfo DER, and
+> MUST reject the release if the digest differs from `key_id`.
+
+This records existing practice: the reference verifier has always computed the
+identifier this way, and every published release carries
+`sha256:8dbe7759bd594f3ec18d8e4285402a19bc946cd0d2b0946f7eaa1324758c80f5` for
+the current ECDSA P-256 key. No seal, root or release digest changes. The
+SubjectPublicKeyInfo form is chosen over the raw key because it carries the
+algorithm identifier, so two keys of different algorithms can never share an
+identifier, which matters once a second algorithm coexists with the first. The
+same identifier is the one a DNS key pin names. A fifth vector file,
+`conformance/key-id-vectors.json`, carries the key, its DER encoding, the
+expected identifier and, as a negative, the digest of the PEM file as served,
+which differs.
+
 ## Not in this revision
 
 Two items raised in the external reviews of v0.2 remain open and are v0.3 work,
