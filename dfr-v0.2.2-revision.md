@@ -441,11 +441,46 @@ the time from which it signs; the first release under the new key names the
 statement. The DNS key pin is updated to the incoming key once that release
 is served.
 
-Open: where the key history is published, given that it changes over time and
-therefore cannot sit inside any one release's `file_hashes` (the location of
-the revocation statement was left open for the same reason, and the
-/.well-known/ namespace remains excluded); and whether the history is itself
-signed by each key it adds.
+Pre-rotation. Each rotation statement also commits, by `key_id`, to the key
+that will replace the incoming one (`next_key_id`). A later rotation is valid
+only if it hands over to exactly the committed key, and only if it is signed
+both by the outgoing key and by the incoming key, the second signature showing
+that the incoming key is held. A committed key signs nothing before its
+rotation and is held apart from the signing infrastructure until then, so that
+whoever obtains the signing key does not also obtain its successor. The first
+key of a history, the genesis key, has no committed predecessor; it is pinned
+by DNS and by the published key-identifier vector.
+
+Key history. The history is published by the operator at the origin that
+serves its public keys, outside the /.well-known/ namespace, at a URL that each
+release names inside its digest preimage (`key_history_url`), with `key_id`.
+It is not signed. It is an index: each entry gives a key's `key_id`, its
+algorithm, the URL of its public key, the start and end of its period, and the
+rotation statement that introduced it, by URL and transparency-log entry. A
+verifier fetches the history at each verification and takes none of it on
+trust. It accepts a key only if the key is the genesis key, or if a chain of
+rotation statements, each valid under the rule above and each anchored, leads
+to it from the genesis key. It takes a key's period from the anchor times of
+the statements that open and close it, not from the values the history
+states. Altering the history can make verification fail; it cannot make a
+release pass.
+
+Compromise. A revocation is a rotation to the committed key whose statement
+also names a compromise time for the outgoing key, set by the publisher at the
+earliest moment the key may have been exposed; that time closes the outgoing
+key's period. Releases under the revoked key anchored after it fail; releases
+anchored before it verify. Genuine releases anchored after it are reissued
+under the new key as new releases naming their predecessors; the originals
+are not re-signed. Because a rotation must hand over to the committed key, a
+holder of the stolen key alone cannot issue a valid one. It can sign releases
+until the revocation is published, and the transparency log records each of
+them.
+
+Limits. Pre-rotation protects against the loss of a signing key, not against
+loss of control of the publisher's infrastructure as a whole; holding the
+committed key outside that infrastructure is what narrows the second case.
+The genesis key has no committed successor, so a compromise before the first
+rotation falls back on the DNS pin.
 
 ## Conformance suite
 
