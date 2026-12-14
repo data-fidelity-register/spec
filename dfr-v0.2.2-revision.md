@@ -511,3 +511,21 @@ external witness, R7 by binding the key to the organization through something
 the operator does not control. State plainly that a conforming register
 without R2 enforcement outside the publisher and without R7 defends against
 intermediaries and key loss, not against its own operator.
+
+Also for -01 (14 Dec 2026), from the list traffic of 12 to 14 December:
+(1) the register is JSON, not COSE: a COSE-only verifier presented with a
+release reports a structural mismatch ("not a COSE receipt"), not a failed
+verification (the distinction Henri Sirkkavaara draws for his own receipts);
+(2) what the anchor establishes, worded as the TMIF thread now words it: it
+fixes when a release existed and prevents backdating; it does not show that
+the register was never forked, which needs witnessed views or consistency
+proofs between log checkpoints (RFC 9162), and a result states which of these
+it checked; (3) delegation under R7, from Justin Dobson and Laurent
+Lemonnier's interop case: "was the operator's authority in force" and "was the
+act within its limits" are separate questions, and the time rule (registration
+time or the effective time carried) is an input to verification, so the
+mandate's start, end and governing clock belong in the register, not only in
+the contract; (4) state verification coverage exactly as Steven Mih worded it
+for Section 9 of the common layer: the independent reading of the correction
+vector covers commitments and memberships, not the anchoring; neither the
+Rekor anchor nor the release signature has an independent reading yet.
