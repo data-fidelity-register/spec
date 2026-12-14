@@ -463,7 +463,10 @@ rotation statements, each valid under the rule above and each anchored, leads
 to it from the genesis key. It takes a key's period from the anchor times of
 the statements that open and close it, not from the values the history
 states. Altering the history can make verification fail; it cannot make a
-release pass.
+release pass. A release earlier than 0.3 names no history, so a key stolen
+after its period could sign a release labelled with an earlier version; a
+verifier that knows an operator's history therefore applies it to every
+release signed under that operator's keys, whatever its `spec_version`.
 
 Compromise. A revocation is a rotation to the committed key whose statement
 also names a compromise time for the outgoing key, set by the publisher at the
