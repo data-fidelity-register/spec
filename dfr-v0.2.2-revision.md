@@ -483,7 +483,13 @@ Limits. Pre-rotation protects against the loss of a signing key, not against
 loss of control of the publisher's infrastructure as a whole; holding the
 committed key outside that infrastructure is what narrows the second case.
 The genesis key has no committed successor, so a compromise before the first
-rotation falls back on the DNS pin.
+rotation falls back on the DNS pin. The committed key enters the signing
+infrastructure only at its own rotation, whose statement commits a fresh
+successor in turn. A publisher that can no longer hand over to the committed
+key, having lost it, cannot rotate under this rule: its history ends with the
+current key, and a new history begins with a new genesis key, pinned as the
+first was. Releases under the ended history remain verifiable; the two
+histories are not linked, and a verifier treats the break as what it is.
 
 ## Conformance suite
 
